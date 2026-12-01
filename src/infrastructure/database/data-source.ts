@@ -1,10 +1,11 @@
 import { DataSource } from 'typeorm';
 import { config } from 'dotenv';
 import { AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode } from '../../modules/address/entities';
+import { Application, ApplicationCredential } from '../../modules/applications/entities';
 
 config();
 
-const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential];
 
 export const AppDataSource = new DataSource({
   type: 'postgres',

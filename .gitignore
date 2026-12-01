@@ -45,4 +45,5 @@ Thumbs.db
 mongo_data/
 redis_data/
 
-boostrap/
+src/seed/boostrap/*
+!src/seed/boostrap/app-boostrap.ts

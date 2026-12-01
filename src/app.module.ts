@@ -5,8 +5,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { AddressModule } from './modules/address';
 import { AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode } from './modules/address/entities';
+import { Application, ApplicationCredential } from './modules/applications/entities';
+import { ApplicationsModule } from './modules/applications';
 
-const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential];
 
 @Module({
   imports: [
@@ -35,6 +37,7 @@ const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExter
     }),
     DatabaseModule,
     AddressModule,
+    ApplicationsModule,
   ],
   controllers: [],
   providers: [],

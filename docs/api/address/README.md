@@ -11,8 +11,10 @@ Create a Postman environment with these variables:
 | `baseUrl` | `http://localhost:8000` |
 | `countryCode` | `PH` |
 | `areaCode` | `PH-000001` |
+| `appId` | Your registered app slug |
+| `apiKey` | The credential printed by the app provisioning command |
 
-Create requests with method `GET` and use the request URLs below. No authentication header or request body is required by these address endpoints. If Postman has not imported the sample values, replace `areaCode` with a code returned by the country or browse request.
+For each request, add `x-app-id: {{appId}}` and `x-api-key: {{apiKey}}`. Use the credential belonging to that app. If Postman has not imported the sample values, replace `areaCode` with a code returned by the country or browse request.
 
 ## Endpoints
 
@@ -31,19 +33,25 @@ Country codes are ISO alpha-2 codes. `code` in API responses is the service-issu
 List available countries:
 
 ```bash
-curl --get 'http://localhost:8000/address/countries'
+curl --get 'http://localhost:8000/address/countries' \
+  --header 'x-app-id: postman' \
+  --header 'x-api-key: <credential-id>.<secret>'
 ```
 
 List the administrative keys for the Philippines:
 
 ```bash
-curl --get 'http://localhost:8000/address/countries/PH/area-types'
+curl --get 'http://localhost:8000/address/countries/PH/area-types' \
+  --header 'x-app-id: postman' \
+  --header 'x-api-key: <credential-id>.<secret>'
 ```
 
 Browse top-level areas. Pagination defaults to 25 results and offset 0. `limit` can be from 1 to 100.
 
 ```bash
 curl --get 'http://localhost:8000/address/countries/PH/areas' \
+  --header 'x-app-id: postman' \
+  --header 'x-api-key: <credential-id>.<secret>' \
   --data-urlencode 'limit=25' \
   --data-urlencode 'offset=0'
 ```
@@ -52,6 +60,8 @@ Browse areas under a parent code returned by an earlier request:
 
 ```bash
 curl --get 'http://localhost:8000/address/countries/PH/areas' \
+  --header 'x-app-id: postman' \
+  --header 'x-api-key: <credential-id>.<secret>' \
   --data-urlencode 'parentCode=PH-000001' \
   --data-urlencode 'limit=25' \
   --data-urlencode 'offset=0'
@@ -61,6 +71,8 @@ Filter across the country by area key or hierarchy depth. Filters can be combine
 
 ```bash
 curl --get 'http://localhost:8000/address/countries/PH/areas' \
+  --header 'x-app-id: postman' \
+  --header 'x-api-key: <credential-id>.<secret>' \
   --data-urlencode 'key=barangay' \
   --data-urlencode 'hierarchy=4' \
   --data-urlencode 'limit=25' \
@@ -70,13 +82,17 @@ curl --get 'http://localhost:8000/address/countries/PH/areas' \
 Look up one area and its ancestry:
 
 ```bash
-curl --get 'http://localhost:8000/address/countries/PH/areas/PH-000001'
+curl --get 'http://localhost:8000/address/countries/PH/areas/PH-000001' \
+  --header 'x-app-id: postman' \
+  --header 'x-api-key: <credential-id>.<secret>'
 ```
 
 Search area names by case-insensitive prefix. The query must contain 2 to 100 characters. Results default to 10 and the limit can be from 1 to 50.
 
 ```bash
 curl --get 'http://localhost:8000/address/countries/PH/autocomplete' \
+  --header 'x-app-id: postman' \
+  --header 'x-api-key: <credential-id>.<secret>' \
   --data-urlencode 'q=ad' \
   --data-urlencode 'key=barangay' \
   --data-urlencode 'limit=10' \
@@ -148,4 +164,4 @@ An area lookup returns the selected area and its ancestors from the root down to
 
 ## Errors
 
-Invalid query parameters return HTTP `400`. An unknown country or area code returns HTTP `404`. Error responses include `statusCode`, `message`, `error`, `timestamp`, and `path`.
+Missing, duplicate, invalid, expired, or revoked authentication headers return HTTP `401`. Invalid query parameters return HTTP `400`. An unknown country or area code returns HTTP `404`. Error responses include `statusCode`, `message`, `error`, `timestamp`, and `path`.
