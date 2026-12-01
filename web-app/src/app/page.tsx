@@ -1,69 +1,29 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { ArrowRight, Compass, MapPinned, ShieldCheck, Timer } from 'lucide-react';
+import { PageHeading } from '@/components/site/page-heading';
+
+const sections = [
+  { href: '/setup', title: 'Setup and authentication', text: 'Configure consuming-app credentials and send protected requests through a backend.', icon: ShieldCheck },
+  { href: '/address', title: 'Address API', text: 'Browse countries and administrative areas for structured address forms.', icon: Compass },
+  { href: '/geocoding', title: 'Geocoding API', text: 'Find places, complete full addresses, resolve coordinates, IP locations, and timezones.', icon: MapPinned },
+  { href: '/picker', title: 'Reusable address picker', text: 'Try the responsive cascading picker and copy its React integration example.', icon: Compass },
+  { href: '/health', title: 'Health endpoint', text: 'Check whether the Geo Engine service is available.', icon: Timer },
+];
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+  return <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
+    <PageHeading eyebrow="Geo Engine · Developer reference" title="Addresses, places, and coordinates in one API." description="Use the Address API for administrative choices, then Geocoding for street-level addresses and location data. Explore the guides or try the reusable address picker." />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {sections.map(({ href, title, text, icon: Icon }) => <Link key={href} href={href} className="group flex min-h-48 flex-col rounded-2xl border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6">
+        <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-5" /></span>
+        <h2 className="mt-5 text-lg font-semibold tracking-tight">{title}</h2>
+        <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{text}</p>
+        <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary">Open page <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
+      </Link>)}
     </div>
-  );
+    <section className="mt-8 rounded-2xl border bg-muted/30 p-5 sm:p-7">
+      <h2 className="text-lg font-semibold">A note about frontend maps</h2>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Geo Engine is headless: address lookup, geocoding, reverse lookup, IP location, and timezone services return data without a map client. Use a map SDK only when your frontend needs to render a map, tiles, or pins. The address picker is an optional copyable React example for client-side integration, not a requirement for calling the APIs.</p>
+    </section>
+  </div>;
 }

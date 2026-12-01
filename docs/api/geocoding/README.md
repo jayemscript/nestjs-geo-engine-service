@@ -2,11 +2,11 @@
 
 Geocoding handles full addresses, places, coordinates, approximate IP locations, and timezones. Use the Address API for country and administrative-area pickers. Use these endpoints when a consumer needs street or building suggestions or coordinates.
 
-All routes require `x-app-id` and `x-api-key` application credentials. Use the optional `x-provide-key` header to select `geoapify`, `photon-komoot`, or `maplibre`. Without it, address routes use Photon and IP/timezone routes use Geoapify. `maplibre` selects the Photon adapter. Responses report the provider that supplied the result.
+All routes require `x-app-id` and `x-api-key` application credentials. Send `x-provider-key` with Geocoding requests to select `geoapify`, `photon-komoot`, or `maplibre`. This is a provider selector, not a BYOK secret. Without it, address routes use Photon and IP/timezone routes use Geoapify. `maplibre` selects the Photon adapter. Responses report the provider that supplied the result. The previous spelling `x-provide-key` remains accepted for compatibility.
 
 ## Postman setup
 
-Create environment variables for `baseUrl` (`http://localhost:8000`), `appId` (registered application slug), and `apiKey` (application credential). Add `x-app-id: {{appId}}` and `x-api-key: {{apiKey}}` to each request. Add `x-provide-key: geoapify` only when selecting Geoapify. Server-side Geoapify calls require the existing `GEOAPIFY_API_KEY` environment setting. Set `PHOTON_BASE_URL` only when pointing at another Photon endpoint. Neither setting requires a new credential.
+Create environment variables for `baseUrl` (`http://localhost:8000`), `appId` (registered application slug), and `apiKey` (application credential). Add `x-app-id: {{appId}}` and `x-api-key: {{apiKey}}` to each protected request. Add `x-provider-key: photon-komoot` for Photon, `x-provider-key: maplibre` for its alias, or `x-provider-key: geoapify` for Geoapify. Server-side Geoapify calls require the existing `GEOAPIFY_API_KEY` environment setting; `x-provider-key` does not contain that secret. Set `PHOTON_BASE_URL` only when pointing at another Photon endpoint.
 
 ## Endpoints
 
@@ -25,6 +25,7 @@ All success responses use `{ "provider": "...", "data": ..., "raw_response_provi
 ```bash
 curl --get 'http://localhost:8000/geocoding/forward' \
   --header 'x-app-id: postman' --header 'x-api-key: <credential-id>.<secret>' \
+  --header 'x-provider-key: photon-komoot' \
   --data-urlencode 'q=38 Upper Montagu Street, Westminster, London' \
   --data-urlencode 'countryCode=GB' --data-urlencode 'limit=5'
 ```
@@ -32,25 +33,28 @@ curl --get 'http://localhost:8000/geocoding/forward' \
 ```bash
 curl --get 'http://localhost:8000/geocoding/reverse' \
   --header 'x-app-id: postman' --header 'x-api-key: <credential-id>.<secret>' \
+  --header 'x-provider-key: photon-komoot' \
   --data-urlencode 'lat=51.5138' --data-urlencode 'lon=-0.1436'
 ```
 
 ```bash
 curl --get 'http://localhost:8000/geocoding/address-autocomplete' \
   --header 'x-app-id: postman' --header 'x-api-key: <credential-id>.<secret>' \
-  --header 'x-provide-key: geoapify' \
+  --header 'x-provider-key: photon-komoot' \
   --data-urlencode 'q=38 Upper Montagu' --data-urlencode 'countryCode=GB'
 ```
 
 ```bash
 curl --get 'http://localhost:8000/geocoding/ip' \
   --header 'x-app-id: postman' --header 'x-api-key: <credential-id>.<secret>' \
+  --header 'x-provider-key: geoapify' \
   --data-urlencode 'ip=129.6.15.28'
 ```
 
 ```bash
 curl --get 'http://localhost:8000/geocoding/timezone' \
   --header 'x-app-id: postman' --header 'x-api-key: <credential-id>.<secret>' \
+  --header 'x-provider-key: geoapify' \
   --data-urlencode 'lat=40.758' --data-urlencode 'lon=-73.9855' \
   --data-urlencode 'at=2027-01-15T14:00:00Z'
 ```
