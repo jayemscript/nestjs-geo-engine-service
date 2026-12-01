@@ -4,6 +4,8 @@ Geocoding handles full addresses, places, coordinates, approximate IP locations,
 
 All routes require `x-app-id` and `x-api-key` application credentials. Send `x-provider-key` with Geocoding requests to select `geoapify`, `photon-komoot`, or `maplibre`. This is a provider selector, not a BYOK secret. Without it, address routes use Photon and IP/timezone routes use Geoapify. `maplibre` selects the Photon adapter. Responses report the provider that supplied the result. The previous spelling `x-provide-key` remains accepted for compatibility.
 
+Forward, reverse, and full-address autocomplete share a default quota of 60 requests per consuming app per rolling minute. IP and timezone each have a separate default of 30 requests per minute. See the [rate-limiting guide](../rate-limiting/README.md) for optional overrides and deployment behavior.
+
 ## Postman setup
 
 Create environment variables for `baseUrl` (`http://localhost:8000`), `appId` (registered application slug), and `apiKey` (application credential). Add `x-app-id: {{appId}}` and `x-api-key: {{apiKey}}` to each protected request. Add `x-provider-key: photon-komoot` for Photon, `x-provider-key: maplibre` for its alias, or `x-provider-key: geoapify` for Geoapify. Server-side Geoapify calls require the existing `GEOAPIFY_API_KEY` environment setting; `x-provider-key` does not contain that secret. Set `PHOTON_BASE_URL` only when pointing at another Photon endpoint.

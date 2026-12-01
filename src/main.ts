@@ -51,6 +51,15 @@ async function bootstrap() {
       'X-API-Key',
       'X-App-Id',
       'X-Provide-Key',
+      'Rate-Limit',
+      'Rate-Time',
+    ],
+    exposedHeaders: [
+      'Retry-After',
+      'X-RateLimit-Limit',
+      'X-RateLimit-Remaining',
+      'X-RateLimit-Window',
+      'X-RateLimit-Reset',
     ],
     credentials: true,
   });

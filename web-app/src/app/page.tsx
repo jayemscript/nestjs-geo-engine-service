@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight, Compass, MapPinned, ShieldCheck, Timer } from 'lucide-react';
+import { ArrowRight, Compass, MapPinned, ShieldCheck, Timer, Gauge } from 'lucide-react';
 import { PageHeading } from '@/components/site/page-heading';
 
 const sections = [
   { href: '/setup', title: 'Setup and authentication', text: 'Configure consuming-app credentials and send protected requests through a backend.', icon: ShieldCheck },
   { href: '/address', title: 'Address API', text: 'Browse countries and administrative areas for structured address forms.', icon: Compass },
   { href: '/geocoding', title: 'Geocoding API', text: 'Find places, complete full addresses, resolve coordinates, IP locations, and timezones.', icon: MapPinned },
+  { href: '/rate-limiting', title: 'Rate limiting', text: 'See request quotas, override headers, 429 responses, and hosting limitations.', icon: Gauge },
   { href: '/picker', title: 'Reusable address picker', text: 'Try the responsive cascading picker and copy its React integration example.', icon: Compass },
   { href: '/health', title: 'Health endpoint', text: 'Check whether the Geo Engine service is available.', icon: Timer },
 ];

@@ -1,0 +1,48 @@
+import { SetMetadata } from '@nestjs/common';
+
+export const RATE_LIMIT_POLICY = 'geoEngineRateLimitPolicy';
+
+export interface RateLimitPolicy {
+  scope: string;
+  limit: number;
+  ceilingPerMinute: number;
+  windowSeconds?: number;
+}
+
+export const RateLimit = (policy: RateLimitPolicy) =>
+  SetMetadata(RATE_LIMIT_POLICY, policy);
+
+export const ADDRESS_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'address',
+  limit: 200,
+  ceilingPerMinute: 500,
+  windowSeconds: 60,
+};
+
+export const GEOCODING_ADDRESS_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'geocoding-address',
+  limit: 60,
+  ceilingPerMinute: 120,
+  windowSeconds: 60,
+};
+
+export const GEOCODING_IP_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'geocoding-ip',
+  limit: 30,
+  ceilingPerMinute: 60,
+  windowSeconds: 60,
+};
+
+export const GEOCODING_TIMEZONE_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'geocoding-timezone',
+  limit: 30,
+  ceilingPerMinute: 60,
+  windowSeconds: 60,
+};
+
+export const HEALTH_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'health',
+  limit: 60,
+  ceilingPerMinute: 120,
+  windowSeconds: 60,
+};

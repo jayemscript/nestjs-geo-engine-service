@@ -11,6 +11,7 @@ const links = [
   { href: '/setup', label: 'Setup' },
   { href: '/address', label: 'Address API' },
   { href: '/geocoding', label: 'Geocoding API' },
+  { href: '/rate-limiting', label: 'Rate limits' },
   { href: '/picker', label: 'Picker' },
   { href: '/health', label: 'Health' },
 ];
