@@ -65,11 +65,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       error,
       ...(code ? { code } : {}),
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: request.path,
     };
 
     this.logger.error(
-      `[${request.method}] ${request.url} - ${status} - ${message}`,
+      `[${request.method}] ${request.path} - ${status} - ${message}`,
       exception instanceof Error ? exception.stack : '',
     );
 
