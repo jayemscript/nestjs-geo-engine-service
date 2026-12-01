@@ -7,6 +7,7 @@ import { AddressModule } from './modules/address';
 import { AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode } from './modules/address/entities';
 import { Application, ApplicationCredential } from './modules/applications/entities';
 import { ApplicationsModule } from './modules/applications';
+import { HealthModule } from './modules/health';
 
 const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential];
 
@@ -38,6 +39,7 @@ const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExter
     DatabaseModule,
     AddressModule,
     ApplicationsModule,
+    HealthModule,
   ],
   controllers: [],
   providers: [],

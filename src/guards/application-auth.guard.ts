@@ -3,7 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Repository } from 'typeorm';
+import { Reflector } from '@nestjs/core';
 import { Application, ApplicationCredential } from '../modules/applications/entities';
+import { IS_PUBLIC_ROUTE } from './public.decorator';
 
 const CREDENTIAL_KEY = /^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.(.+)$/i;
 const CREDENTIAL_PREFIX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\./i;
@@ -14,9 +16,16 @@ export class ApplicationAuthGuard implements CanActivate {
     @InjectRepository(Application) private readonly applications: Repository<Application>,
     @InjectRepository(ApplicationCredential) private readonly credentials: Repository<ApplicationCredential>,
     private readonly config: ConfigService,
+    private readonly reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_ROUTE, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) return true;
+
     const request = context.switchToHttp().getRequest<{ headers: Record<string, string | string[] | undefined> }>();
     const appId = request.headers['x-app-id'];
     const apiKey = request.headers['x-api-key'];
