@@ -63,8 +63,8 @@ async function bootstrap() {
     configService.get<string>('SWAGGER_ENABLED', 'true') === 'true';
   if (swaggerEnabled) {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('NestJS Authentication Service')
-      .setDescription('Authentication and session management API')
+      .setTitle('NestJS Geo Engine Service')
+      .setDescription('Geo Engine API')
       .setVersion('1.0')
       .addBearerAuth(
         { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
@@ -82,19 +82,19 @@ async function bootstrap() {
   const nodeEnv = configService.getOrThrow<string>('NODE_ENV');
 
   if (nodeEnv === 'development') {
-    console.log(`AUTH SERVICES IS RUNNING: ${port}`);
+    console.log(`Geo Engine SERVICES IS RUNNING: ${port}`);
     console.log(`MODE:${nodeEnv}`);
   } else if (nodeEnv === 'production') {
-    console.log(`AUTH SERVICES IS RUNNING: ${port}`);
+    console.log(`Geo Engine SERVICES IS RUNNING: ${port}`);
     console.log(`MODE:${nodeEnv}`);
   } else if (nodeEnv === 'maintenance') {
-    console.log(`AUTH SERVICES IS RUNNING: ${port}`);
+    console.log(`Geo Engine SERVICES IS RUNNING: ${port}`);
     console.log(`MODE:${nodeEnv}`);
     console.log(
       'The system is currently under maintenance. Please try again later.',
     );
   } else {
-    console.log(`AUTH SERVICES IS RUNNING ON PORT: ${port}`);
+    console.log(`Geo Engine SERVICES IS RUNNING ON PORT: ${port}`);
   }
   console.log(`go to http://localhost:${port} for checking the endpoint`);
   console.log(`go to http://localhost:${port}/docs for web api client`);

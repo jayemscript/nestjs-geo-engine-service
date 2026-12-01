@@ -1,62 +1,211 @@
-import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DataSource, QueryRunner } from 'typeorm';
 
 type Row = Record<string, string | number>;
-type AreaInput = { key: string; value: string; localCode: string; scheme: string; psgc?: string; parentCode?: string; parentKey?: string };
+type AreaInput = {
+  key: string;
+  value: string;
+  localCode: string;
+  scheme: string;
+  psgc?: string;
+  parentCode?: string;
+  parentKey?: string;
+};
+type AreaRecord = {
+  id: string;
+  code: string;
+  areaTypeId: string;
+  parentId: string | null;
+  hierarchy: number;
+  value: string;
+  key: string;
+  localCode: string;
+  scheme: string;
+  psgc?: string;
+};
+
+const SOURCE = 'isaacdarcilla/philippine-addresses';
+const BATCH_SIZE = 500;
 
 async function json(name: string): Promise<Row[]> {
   return JSON.parse(await readFile(join(__dirname, 'json', `${name}.json`), 'utf8'));
 }
 
-export async function seedPhilippineAddresses(dataSource: DataSource): Promise<void> {
-  const [regions, provinces, cities, barangays] = await Promise.all(['region', 'province', 'city', 'barangay'].map(json));
+function makeInputs(
+  regions: Row[],
+  provinces: Row[],
+  cities: Row[],
+  barangays: Row[],
+): AreaInput[] {
   const inputs: AreaInput[] = [];
-  for (const r of regions) inputs.push({ key: 'region', value: String(r.region_name), localCode: String(r.region_code), scheme: 'region_code', psgc: String(r.psgc_code) });
-  for (const r of provinces) {
-    if (r.province_code === '1339') continue;
-    const isNcrDistrict = r.region_code === '13';
-    inputs.push({ key: isNcrDistrict ? 'district' : 'province', value: String(r.province_name), localCode: String(r.province_code), scheme: 'province_code', psgc: String(r.psgc_code), parentCode: String(r.region_code), parentKey: 'region' });
+  for (const row of regions) {
+    inputs.push({ key: 'region', value: String(row.region_name), localCode: String(row.region_code), scheme: 'region_code', psgc: String(row.psgc_code) });
+  }
+  for (const row of provinces) {
+    if (row.province_code === '1339') continue;
+    inputs.push({
+      key: row.region_code === '13' ? 'district' : 'province',
+      value: String(row.province_name),
+      localCode: String(row.province_code),
+      scheme: 'province_code',
+      psgc: String(row.psgc_code),
+      parentCode: String(row.region_code),
+      parentKey: 'region',
+    });
   }
   inputs.push({ key: 'city', value: 'City of Manila', localCode: '1339', scheme: 'province_code', psgc: '133900000', parentCode: '13', parentKey: 'region' });
-  for (const r of cities) inputs.push({ key: r.province_code === '1339' ? 'district' : 'city', value: String(r.city_name), localCode: String(r.city_code), scheme: 'city_code', psgc: String(r.psgc_code), parentCode: String(r.province_code), parentKey: r.province_code === '1339' ? 'city' : 'province' });
-  for (const r of barangays) {
-    if (!String(r.brgy_name).trim()) { console.warn(`Skipping unnamed barangay ${r.brgy_code}`); continue; }
-    inputs.push({ key: 'barangay', value: String(r.brgy_name).trim(), localCode: String(r.brgy_code), scheme: 'brgy_code', parentCode: String(r.city_code) });
+  for (const row of cities) {
+    inputs.push({
+      key: row.province_code === '1339' ? 'district' : 'city',
+      value: String(row.city_name),
+      localCode: String(row.city_code),
+      scheme: 'city_code',
+      psgc: String(row.psgc_code),
+      parentCode: String(row.province_code),
+      parentKey: row.province_code === '1339' ? 'city' : row.region_desc === '13' ? 'district' : 'province',
+    });
   }
-  const codesByType: Record<string, Map<string, string>> = { region: new Map(), province: new Map(), city: new Map(), district: new Map(), barangay: new Map() };
-  const lock = await dataSource.createQueryRunner();
-  await lock.connect();
+  for (const row of barangays) {
+    const value = String(row.brgy_name).trim();
+    if (!value) {
+      console.warn(`Skipping unnamed barangay ${row.brgy_code}`);
+      continue;
+    }
+    inputs.push({ key: 'barangay', value, localCode: String(row.brgy_code), scheme: 'brgy_code', parentCode: String(row.city_code), parentKey: row.province_code === '1339' ? 'district' : 'city' });
+  }
+  return inputs;
+}
+
+async function insertBatch(
+  runner: QueryRunner,
+  table: string,
+  columns: string[],
+  rows: unknown[][],
+  conflictSql: string,
+): Promise<void> {
+  for (let start = 0; start < rows.length; start += BATCH_SIZE) {
+    const batch = rows.slice(start, start + BATCH_SIZE);
+    const values: unknown[] = [];
+    const tuples = batch.map((row) => {
+      const placeholders = row.map((value) => {
+        values.push(value);
+        return `$${values.length}`;
+      });
+      return `(${placeholders.join(',')})`;
+    });
+    await runner.query(
+      `INSERT INTO ${table} (${columns.join(',')}) VALUES ${tuples.join(',')} ${conflictSql}`,
+      values,
+    );
+  }
+}
+
+export async function seedPhilippineAddresses(dataSource: DataSource): Promise<void> {
+  const [regions, provinces, cities, barangays] = await Promise.all(
+    ['region', 'province', 'city', 'barangay'].map(json),
+  );
+  const inputs = makeInputs(regions, provinces, cities, barangays);
+  const runner = dataSource.createQueryRunner();
+  await runner.connect();
+
   try {
-    await lock.startTransaction();
-    await lock.query(`SELECT pg_advisory_xact_lock(hashtext('address-seed-PH'))`);
-    const existing = await lock.query(`INSERT INTO address.address_countries(country_code,name) VALUES ('PH','Philippines') ON CONFLICT(country_code) DO UPDATE SET name=EXCLUDED.name RETURNING id`);
-    const countryId = existing[0].id;
-    const typeIds = new Map<string,string>();
-    for (const key of ['region','province','city','district','barangay']) {
-      const rows = await lock.query(`INSERT INTO address.address_area_types(country_id,key) VALUES ($1,$2) ON CONFLICT(country_id,key) DO UPDATE SET key=EXCLUDED.key RETURNING id`, [countryId,key]);
-      typeIds.set(key,rows[0].id);
+    await runner.startTransaction();
+    await runner.query(`SELECT pg_advisory_xact_lock(hashtext('address-seed-PH'))`);
+    const [country] = await runner.query(
+      `INSERT INTO address.address_countries(country_code,name) VALUES ('PH','Philippines') ON CONFLICT(country_code) DO UPDATE SET name=EXCLUDED.name RETURNING id`,
+    );
+    const countryId = country.id as string;
+
+    const typeIds = new Map<string, string>();
+    for (const key of ['region', 'province', 'city', 'district', 'barangay']) {
+      const [type] = await runner.query(
+        `INSERT INTO address.address_area_types(country_id,key) VALUES ($1,$2) ON CONFLICT(country_id,key) DO UPDATE SET key=EXCLUDED.key RETURNING id`,
+        [countryId, key],
+      );
+      typeIds.set(key, type.id as string);
     }
+
+    const existingCodes = await runner.query(
+      `SELECT x.scheme, x.legacy_code AS "legacyCode", a.id, a.code FROM address.address_area_external_codes x JOIN address.address_areas a ON a.id=x.area_id WHERE x.country_id=$1 AND x.source=$2`,
+      [countryId, SOURCE],
+    );
+    const existingByExternalCode = new Map<string, { id: string; code: string }>();
+    for (const row of existingCodes) {
+      existingByExternalCode.set(`${row.scheme}\u0000${row.legacyCode}`, { id: row.id, code: row.code });
+    }
+
+    const newInputs = inputs.filter(
+      (input) => !existingByExternalCode.has(`${input.scheme}\u0000${input.localCode}`),
+    );
+    const generatedSequenceValues = newInputs.length
+      ? await runner.query(
+          `SELECT nextval('address.address_area_code_seq') AS value FROM generate_series(1, $1) AS sequence_rows(n) ORDER BY n`,
+          [newInputs.length],
+        )
+      : [];
+    let newCodeIndex = 0;
+    const idsByKey = new Map<string, string>();
+    const areas: AreaRecord[] = [];
+
     for (const input of inputs) {
-      const parentId = input.parentCode ? codesByType[input.parentKey ?? (input.key === 'province' ? 'region' : input.key === 'barangay' ? 'city' : 'province')].get(input.parentCode) : null;
-      if (input.parentCode && !parentId) throw new Error(`Missing parent ${input.parentCode} for ${input.localCode}`);
-      const hierarchy = input.key === 'region' ? 1 : input.parentKey === 'region' ? 2 : input.key === 'barangay' ? 4 : 3;
-      const external = await lock.query(`SELECT a.id,a.code FROM address.address_area_external_codes x JOIN address.address_areas a ON a.id=x.area_id WHERE x.country_id=$1 AND x.source='isaacdarcilla/philippine-addresses' AND x.scheme=$2 AND x.legacy_code=$3`, [countryId,input.scheme,input.localCode]);
-      let areaId: string; let publicCode: string;
-      if (external.length) {
-        areaId=external[0].id; publicCode=external[0].code;
-        await lock.query(`UPDATE address.address_areas SET area_type_id=$1,parent_id=$2,hierarchy=$3,value=$4,updated_at=now() WHERE id=$5`,[typeIds.get(input.key),parentId,hierarchy,input.value,areaId]);
-      } else {
-        const seq = await lock.query(`SELECT nextval('address.address_area_code_seq') AS value`);
-        publicCode = `PH-${String(seq[0].value).padStart(6,'0')}`; areaId=randomUUID();
-        await lock.query(`INSERT INTO address.address_areas(id,country_id,area_type_id,parent_id,hierarchy,value,code) VALUES($1,$2,$3,$4,$5,$6,$7)`,[areaId,countryId,typeIds.get(input.key),parentId,hierarchy,input.value,publicCode]);
+      const parentKey = input.parentKey ?? (input.key === 'province' ? 'region' : 'city');
+      const parentId = input.parentCode
+        ? idsByKey.get(`${parentKey}\u0000${input.parentCode}`)
+        : null;
+      if (input.parentCode && !parentId) {
+        throw new Error(`Missing parent ${input.parentCode} for ${input.localCode}`);
       }
-      codesByType[input.key].set(input.localCode,areaId);
-      await lock.query(`INSERT INTO address.address_area_external_codes(country_id,area_id,source,scheme,legacy_code) VALUES($1,$2,'isaacdarcilla/philippine-addresses',$3,$4) ON CONFLICT(country_id,source,scheme,legacy_code) DO NOTHING`,[countryId,areaId,input.scheme,input.localCode]);
-      if (input.psgc) await lock.query(`INSERT INTO address.address_area_external_codes(country_id,area_id,source,scheme,legacy_code) VALUES($1,$2,'isaacdarcilla/philippine-addresses','psgc_code',$3) ON CONFLICT(country_id,source,scheme,legacy_code) DO NOTHING`,[countryId,areaId,input.psgc]);
+      const existing = existingByExternalCode.get(`${input.scheme}\u0000${input.localCode}`);
+      const sequenceValue = existing ? null : generatedSequenceValues[newCodeIndex++].value;
+      const id = existing?.id ?? randomUUID();
+      const code = existing?.code ?? `PH-${String(sequenceValue).padStart(6, '0')}`;
+      const hierarchy = input.key === 'region' ? 1 : parentKey === 'region' ? 2 : input.key === 'barangay' ? 4 : 3;
+      areas.push({
+        id,
+        code,
+        areaTypeId: typeIds.get(input.key)!,
+        parentId: parentId ?? null,
+        hierarchy,
+        value: input.value,
+        key: input.key,
+        localCode: input.localCode,
+        scheme: input.scheme,
+        psgc: input.psgc,
+      });
+      idsByKey.set(`${input.key}\u0000${input.localCode}`, id);
     }
-    await lock.commitTransaction();
-  } catch (error) { await lock.rollbackTransaction(); throw error; }
-  finally { await lock.release(); }
+
+    await insertBatch(
+      runner,
+      'address.address_areas',
+      ['id', 'country_id', 'area_type_id', 'parent_id', 'hierarchy', 'value', 'code'],
+      areas.map((area) => [area.id, countryId, area.areaTypeId, area.parentId, area.hierarchy, area.value, area.code]),
+      `ON CONFLICT (id) DO UPDATE SET area_type_id=EXCLUDED.area_type_id, parent_id=EXCLUDED.parent_id, hierarchy=EXCLUDED.hierarchy, value=EXCLUDED.value, updated_at=now()`,
+    );
+    console.log(`Saved ${areas.length} address areas`);
+
+    const externalCodes: unknown[][] = [];
+    for (const area of areas) {
+      externalCodes.push([countryId, area.id, SOURCE, area.scheme, area.localCode]);
+      if (area.psgc) externalCodes.push([countryId, area.id, SOURCE, 'psgc_code', area.psgc]);
+    }
+    await insertBatch(
+      runner,
+      'address.address_area_external_codes',
+      ['country_id', 'area_id', 'source', 'scheme', 'legacy_code'],
+      externalCodes,
+      `ON CONFLICT (country_id, source, scheme, legacy_code) DO UPDATE SET area_id=EXCLUDED.area_id, updated_at=now()`,
+    );
+    console.log(`Saved ${externalCodes.length} source codes`);
+
+    await runner.commitTransaction();
+    console.log('Philippine address seed completed');
+  } catch (error) {
+    await runner.rollbackTransaction();
+    throw error;
+  } finally {
+    await runner.release();
+  }
 }
