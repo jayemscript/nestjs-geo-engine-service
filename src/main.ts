@@ -71,6 +71,8 @@ async function bootstrap() {
         'bearer',
       )
       .addApiKey({ type: 'apiKey', name: 'x-app-id', in: 'header' }, 'app-id')
+      .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'api-key')
+      .addSecurityRequirements({ 'app-id': [], 'api-key': [] })
       .build();
     const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
     SwaggerModule.setup('docs', app, swaggerDocument);
