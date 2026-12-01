@@ -56,10 +56,69 @@ Stateful modules persist information across requests. Stateless modules primaril
 **Use cases:** Merchant registration, customer addresses, asset locations.
 
 ### 3.2 Address Engine
-- Address autocomplete
-- Address normalization and validation
-- Postal code lookup
-- Country and locality filtering
+- Country-neutral administrative area catalog, seeded initially from the Philippine region, province, city, and barangay JSON files.
+- Country-specific area keys with actual hierarchy depth, service-issued codes, and separately stored source codes.
+- Read-only country, area type, hierarchy browse, area ancestry, and name-prefix autocomplete endpoints under `/address`.
+
+#### Address catalog schema
+
+The address catalog lives in the PostgreSQL `address` schema. Other service tables can remain in their own schemas.
+
+```mermaid
+erDiagram
+    addressCountries["address_countries"] {
+        uuid id PK
+        varchar country_code UK
+        varchar name
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    addressAreaTypes["address_area_types"] {
+        uuid id PK
+        uuid country_id FK
+        varchar key
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    addressAreas["address_areas"] {
+        uuid id PK
+        uuid country_id FK
+        uuid area_type_id FK
+        uuid parent_id FK
+        integer hierarchy
+        varchar value
+        varchar code UK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    addressAreaExternalCodes["address_area_external_codes"] {
+        uuid id PK
+        uuid country_id FK
+        uuid area_id FK
+        varchar source
+        varchar scheme
+        varchar legacy_code
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    addressCountries ||--o{ addressAreaTypes : defines
+    addressCountries ||--o{ addressAreas : contains
+    addressAreaTypes ||--o{ addressAreas : classifies
+    addressAreas o|..o{ addressAreas : parents
+    addressAreas ||--o{ addressAreaExternalCodes : identifies
+```
+
+The database scopes area types, parent relationships, and legacy-code uniqueness to a country. Root areas have hierarchy `1` and no parent. Child depth increments from its parent. Public codes use a country prefix and sequence, while dataset codes remain attached as external codes.
+
+```http
+GET /address/countries
+GET /address/countries/PH/area-types
+GET /address/countries/PH/areas?parentCode=PH-000001&limit=25&offset=0
+GET /address/countries/PH/areas/PH-000002
+GET /address/countries/PH/autocomplete?q=ad&key=barangay
+```
+
+Browse and autocomplete return `{ "items": [], "nextOffset": null }`. Run the schema migration with `make run_migration`, then seed the catalog with `make seed_address`. Seeding is transactional and safe to rerun. It skips the unnamed source barangay `060406024`.
 
 **Use cases:** Checkout, registration, address forms.
 

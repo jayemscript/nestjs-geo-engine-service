@@ -1,0 +1,151 @@
+# Address API
+
+The address API provides read-only access to the seeded country and administrative-area catalog. The examples use `http://localhost:8000` and the Philippines country code `PH`.
+
+## Postman setup
+
+Create a Postman environment with these variables:
+
+| Variable | Initial value |
+| --- | --- |
+| `baseUrl` | `http://localhost:8000` |
+| `countryCode` | `PH` |
+| `areaCode` | `PH-000001` |
+
+Create requests with method `GET` and use the request URLs below. No authentication header or request body is required by these address endpoints. If Postman has not imported the sample values, replace `areaCode` with a code returned by the country or browse request.
+
+## Endpoints
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /address/countries` | List countries that have address data. |
+| `GET /address/countries/:countryCode/area-types` | List the area's keys configured for a country. |
+| `GET /address/countries/:countryCode/areas` | Browse top-level areas, children of a parent, or areas filtered by key and hierarchy. |
+| `GET /address/countries/:countryCode/areas/:code` | Get one area and its ancestors. |
+| `GET /address/countries/:countryCode/autocomplete?q=:query` | Find areas whose names start with the query. |
+
+Country codes are ISO alpha-2 codes. `code` in API responses is the service-issued area code. Source dataset codes are retained separately.
+
+## cURL examples
+
+List available countries:
+
+```bash
+curl --get 'http://localhost:8000/address/countries'
+```
+
+List the administrative keys for the Philippines:
+
+```bash
+curl --get 'http://localhost:8000/address/countries/PH/area-types'
+```
+
+Browse top-level areas. Pagination defaults to 25 results and offset 0. `limit` can be from 1 to 100.
+
+```bash
+curl --get 'http://localhost:8000/address/countries/PH/areas' \
+  --data-urlencode 'limit=25' \
+  --data-urlencode 'offset=0'
+```
+
+Browse areas under a parent code returned by an earlier request:
+
+```bash
+curl --get 'http://localhost:8000/address/countries/PH/areas' \
+  --data-urlencode 'parentCode=PH-000001' \
+  --data-urlencode 'limit=25' \
+  --data-urlencode 'offset=0'
+```
+
+Filter across the country by area key or hierarchy depth. Filters can be combined.
+
+```bash
+curl --get 'http://localhost:8000/address/countries/PH/areas' \
+  --data-urlencode 'key=barangay' \
+  --data-urlencode 'hierarchy=4' \
+  --data-urlencode 'limit=25' \
+  --data-urlencode 'offset=0'
+```
+
+Look up one area and its ancestry:
+
+```bash
+curl --get 'http://localhost:8000/address/countries/PH/areas/PH-000001'
+```
+
+Search area names by case-insensitive prefix. The query must contain 2 to 100 characters. Results default to 10 and the limit can be from 1 to 50.
+
+```bash
+curl --get 'http://localhost:8000/address/countries/PH/autocomplete' \
+  --data-urlencode 'q=ad' \
+  --data-urlencode 'key=barangay' \
+  --data-urlencode 'limit=10' \
+  --data-urlencode 'offset=0'
+```
+
+Autocomplete can also be restricted to a parent area with `parentCode`.
+
+## Response examples
+
+Country list:
+
+```json
+[
+  {
+    "countryCode": "PH",
+    "country": "Philippines"
+  }
+]
+```
+
+Area-type list:
+
+```json
+[
+  { "key": "barangay" },
+  { "key": "city" },
+  { "key": "district" },
+  { "key": "province" },
+  { "key": "region" }
+]
+```
+
+Browse and autocomplete responses include `items` and `nextOffset`. Follow `nextOffset` as the next request's `offset` until it is `null`.
+
+```json
+{
+  "items": [
+    {
+      "id": "uuid",
+      "code": "PH-000001",
+      "key": "region",
+      "hierarchy": 1,
+      "value": "Region I (Ilocos Region)",
+      "country": "Philippines",
+      "countryCode": "PH",
+      "parentCode": null
+    }
+  ],
+  "nextOffset": null
+}
+```
+
+An area lookup returns the selected area and its ancestors from the root down to its parent:
+
+```json
+{
+  "id": "uuid",
+  "code": "PH-000001",
+  "key": "region",
+  "hierarchy": 1,
+  "value": "Region I (Ilocos Region)",
+  "country": "Philippines",
+  "countryCode": "PH",
+  "parentCode": null,
+  "ancestors": []
+}
+```
+
+## Errors
+
+Invalid query parameters return HTTP `400`. An unknown country or area code returns HTTP `404`. Error responses include `statusCode`, `message`, `error`, `timestamp`, and `path`.

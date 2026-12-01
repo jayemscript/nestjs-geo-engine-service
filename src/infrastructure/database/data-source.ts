@@ -1,9 +1,10 @@
 import { DataSource } from 'typeorm';
 import { config } from 'dotenv';
+import { AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode } from '../../modules/address/entities';
 
 config();
 
-const ENTITIES = [];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode];
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -15,7 +16,7 @@ export const AppDataSource = new DataSource({
   schema: 'public',
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
   entities: ENTITIES,
-  migrations: ['src/migrations/*.{ts,js}'],
+  migrations: ['src/migrations/*.ts'],
   migrationsTableName: 'migrations',
   synchronize: false,
   migrationsRun: false,

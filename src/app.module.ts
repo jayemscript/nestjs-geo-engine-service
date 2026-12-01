@@ -3,8 +3,10 @@ import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './infrastructure/database';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
+import { AddressModule } from './modules/address';
+import { AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode } from './modules/address/entities';
 
-const ENTITIES = [];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode];
 
 @Module({
   imports: [
@@ -27,11 +29,12 @@ const ENTITIES = [];
         migrationsRun: false,
         migrationsTableName: 'migrations',
         migrationsTransactionMode: 'each' as const,
-        entities: [],
-        migrations: ['dist/database/migrations/*.js'],
+        entities: ENTITIES,
+        migrations: ['dist/migrations/*.js'],
       }),
     }),
     DatabaseModule,
+    AddressModule,
   ],
   controllers: [],
   providers: [],
