@@ -50,6 +50,7 @@ async function bootstrap() {
       'Pragma',
       'X-API-Key',
       'X-App-Id',
+      'X-Provide-Key',
     ],
     credentials: true,
   });
@@ -72,6 +73,7 @@ async function bootstrap() {
       )
       .addApiKey({ type: 'apiKey', name: 'x-app-id', in: 'header' }, 'app-id')
       .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'api-key')
+      .addApiKey({ type: 'apiKey', name: 'x-provide-key', in: 'header' }, 'provider')
       .addSecurityRequirements({ 'app-id': [], 'api-key': [] })
       .build();
     const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
