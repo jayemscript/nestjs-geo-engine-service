@@ -8,9 +8,10 @@ import { IpGeocodingService } from './services/ip-geocoding.service';
 import { TimezoneGeocodingService } from './services/timezone-geocoding.service';
 import { GeoapifyProvider } from '../../providers/geoapify/geoapify.provider';
 import { PhotonProvider } from '../../providers/maplibre/photon.provider';
+import { SelfHostedGeocodingProvider } from '../../providers/self-hosted';
 
 @Module({
   controllers: [GeocodingController],
-  providers: [ProviderRoutingService, ForwardGeocodingService, ReverseGeocodingService, AddressAutocompleteService, IpGeocodingService, TimezoneGeocodingService, GeoapifyProvider, PhotonProvider],
+  providers: [ProviderRoutingService, ForwardGeocodingService, ReverseGeocodingService, AddressAutocompleteService, IpGeocodingService, TimezoneGeocodingService, GeoapifyProvider, PhotonProvider, SelfHostedGeocodingProvider],
 })
 export class GeocodingModule {}

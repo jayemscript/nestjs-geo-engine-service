@@ -97,6 +97,10 @@ export function ShippingAddressFields() {
 
 The picker is for administrative areas such as region, province, city, and barangay. Use the Geo Engine Geocoding API’s `address-autocomplete` operation for street/building completion and coordinates.
 
+## Self-host OSM geocoding
+
+The `/self-hosting` page and [its source guide](docs/self-hosting.md) cover the matching Windows PostGIS install, enabling `postgis` and `pg_trgm` in the existing `DB_NAME` database, installing osm2pgsql 2.x, downloading the Philippines extract, and running the additive seed command. The importer reuses the repository's existing `DB_*` settings; it does not need another database or OSM-specific credential variables.
+
 ## Copy the map viewer
 
 Copy `src/components/customs/map-viewer` and the shadcn `button.tsx`, `input.tsx`, and `label.tsx` primitives into the consuming app. Install `maplibre-gl`, `lucide-react`, `class-variance-authority`, `clsx`, and `tailwind-merge`. Include `maplibre-gl/dist/maplibre-gl.css` in the global stylesheet and configure the same `@/*` alias and Tailwind theme used by the address picker.
@@ -116,9 +120,10 @@ The app uses a shared responsive navigation and footer across these routes:
 - `/address` — complete Address API guide from the canonical Markdown file
 - `/geocoding` — complete Geocoding API guide from the canonical Markdown file
 - `/picker` — interactive picker demo, copyable React example, and setup details
-- `/map-viewer` — interactive OpenStreetMap viewer and Photon geocoding demo
+- `/self-hosting` — Windows/PostGIS setup and OSM PBF import guide
+- `/map-viewer` — interactive worldwide map viewer with self-hosted-first geocoding and Photon fallback
 - `/address` — live Address API request explorer plus the complete guide
-- `/geocoding` — live Photon-backed request explorer plus the complete guide; BYOK-only routes are docs-only
+- `/geocoding` — self-hosted-first request explorer plus the complete guide; BYOK-only routes are docs-only
 - `/health` — health endpoint example
 
 The navigation uses route links instead of in-page hash links. The mobile menu collapses behind a keyboard-accessible toggle, and documentation tables and code samples scroll within the page on narrow screens.

@@ -17,7 +17,7 @@ export async function ApiGuidePage({ path, title, eyebrow, description, liveCate
   const source = await loadGuide(path, title);
   return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
     <PageHeading eyebrow={eyebrow} title={title} description={description} />
-    {liveCategory === 'geocoding' && <p className="mb-4 rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 text-sm leading-6">The live tester sends <code>x-provider-key: photon-komoot</code> for forward, reverse, and full-address autocomplete. Geoapify-backed IP/timezone calls and requests that use your own provider key are documented below and are not sent through this public demo.</p>}
+    {liveCategory === 'geocoding' && <p className="mb-4 rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 text-sm leading-6">The live tester uses Geo Engine’s default routing for forward, reverse, and full-address autocomplete: self-hosted OSM data first, then Photon if local data is unavailable. Geoapify-backed IP/timezone calls and requests that use your own provider key are documented below and are not sent through this public demo. See the <a href="/self-hosting" className="font-medium underline underline-offset-4">self-hosting guide</a> to import OSM data.</p>}
     {liveCategory && <div className="mb-8"><LiveApiExplorer category={liveCategory} /></div>}
     <div className="min-w-0 rounded-2xl border bg-card p-4 shadow-sm sm:p-6 lg:p-8"><MarkdownDocument source={source} /></div>
   </div>;

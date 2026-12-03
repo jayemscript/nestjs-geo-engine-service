@@ -27,8 +27,8 @@ export async function GET(request: Request, context: { params: Promise<{ segment
   if (isOpenGeocoding && requestedProvider === 'geoapify') {
     return json({ code: 'BYOK_DOCS_ONLY', message: 'Geoapify requests use a BYOK key and are available in the API documentation only.' }, 403);
   }
-  if (isOpenGeocoding && requestedProvider && !['photon-komoot', 'maplibre'].includes(requestedProvider)) {
-    return json({ code: 'UNKNOWN_PROVIDER', message: 'The public live tester supports photon-komoot and its maplibre alias.' }, 400);
+  if (isOpenGeocoding && requestedProvider && !['self-hosted', 'photon-komoot', 'maplibre'].includes(requestedProvider)) {
+    return json({ code: 'UNKNOWN_PROVIDER', message: 'The public live tester supports self-hosted geocoding, photon-komoot, and its maplibre alias.' }, 400);
   }
 
   const baseUrl = process.env.GEO_ENGINE_BASE_URL?.replace(/\/$/, '');
@@ -70,8 +70,8 @@ export async function GET(request: Request, context: { params: Promise<{ segment
       headers['x-app-id'] = appId;
       headers['x-api-key'] = apiKey;
     }
-    if (isOpenGeocoding) headers['x-provider-key'] = requestedProvider ?? 'photon-komoot';
-    const upstream = await fetch(url, { method: 'GET', headers, cache: 'no-store', signal: AbortSignal.timeout(12_000) });
+    if (isOpenGeocoding && requestedProvider) headers['x-provider-key'] = requestedProvider;
+    const upstream = await fetch(url, { method: 'GET', headers, cache: 'no-store', signal: AbortSignal.timeout(14_000) });
     const payload = await upstream.text();
     return new NextResponse(payload, {
       status: upstream.status,
