@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { BookOpen, ChevronRight, Code2, Menu, Settings2, X } from 'lucide-react';
 import {
@@ -110,7 +111,7 @@ export function SiteNavbar() {
   return <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
     <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
       <Link href="/" className="flex min-w-0 items-center gap-2 rounded-sm font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">G</span>
+        <Image src="/logo.svg" alt="" width={36} height={36} priority className="size-9 shrink-0 object-contain" />
         <span className="truncate">Geo Engine <span className="font-normal text-muted-foreground">Docs</span></span>
       </Link>
 
