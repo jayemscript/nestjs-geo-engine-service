@@ -32,7 +32,7 @@ The command runs the address migration and seeds the supported country/area cata
 
 ## Configure the local picker demo
 
-The picker and API explorers call a same-origin Next.js proxy. It forwards allowlisted read-only Address API and open-provider Geocoding requests, attaches consuming-app credentials on the server, and returns only documented normalized data. The proxy does not expose health, IP, timezone, paid tile, or BYOK routes. Set these values in `web-app/.env.local` for local use:
+The picker and API examples call a same-origin Next.js proxy. It forwards allowlisted Address API and open-provider Geocoding requests and the Distance calculation demo, attaching consuming-app credentials on the server. Set these values in `web-app/.env.local` for local use:
 
 ```dotenv
 GEO_ENGINE_BASE_URL=http://localhost:8000
@@ -121,6 +121,7 @@ The app uses a shared responsive navigation and footer across these routes:
 - `/setup` — consuming-app authentication and request flow
 - `/address` — complete Address API guide from the canonical Markdown file
 - `/geocoding` — complete Geocoding API guide from the canonical Markdown file
+- `/distance` — public coordinate calculations, request examples, and rate limits
 - `/maps` — Maps API endpoints and paid provider setup guide
 - `/rate-limiting` — quotas, optional overrides, and deployment notes
 - `/picker` — interactive picker demo, copyable React example, and setup details

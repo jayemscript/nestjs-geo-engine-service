@@ -4,11 +4,12 @@ Every API request is rate limited. Quotas are stored in process memory and use a
 
 ## Default quotas
 
-Limits are scoped to the authenticated consuming application and API group. Forward geocoding, reverse geocoding, and full-address autocomplete share one quota.
+Protected routes scope limits to the authenticated consuming application and API group. Public routes, including the Distance API, scope limits to the client IP and API group. Forward geocoding, reverse geocoding, and full-address autocomplete share one quota.
 
 | API group | Default | Maximum override |
 | --- | ---: | ---: |
 | Address API | 200 requests per 60 seconds | 500 per 60 seconds |
+| [Distance API](/distance) | 1,000 combined per 60 seconds per application | 1,000 combined per 60 seconds per application |
 | Forward, reverse, and address autocomplete | 60 combined per 60 seconds | 120 combined per 60 seconds |
 | IP geocoding | 30 per 60 seconds | 60 per 60 seconds |
 | Timezone geocoding | 30 per 60 seconds | 60 per 60 seconds |
@@ -42,7 +43,7 @@ If `RATE_LIMITER=false`, the override headers are ignored and the defaults apply
 
 ## Response headers and errors
 
-Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Window`, and `X-RateLimit-Reset`. A rejected request returns HTTP `429 Too Many Requests`, the shared error envelope with code `RATE_LIMIT_EXCEEDED`, and `Retry-After` in seconds. Invalid enabled override headers return HTTP `400` with a specific `RATE_LIMIT_OVERRIDE_*` code and a human-readable message.
+API group quotas report `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Window`, and `X-RateLimit-Reset`. Exceeding a group quota returns HTTP `429 Too Many Requests`, the shared error envelope with code `RATE_LIMIT_EXCEEDED`, and `Retry-After` in seconds. The pre-authentication limit may reject a request before the group quota headers are set. Invalid enabled override headers return HTTP `400` with a specific `RATE_LIMIT_OVERRIDE_*` code and a human-readable message.
 
 ## Deployment notes
 
