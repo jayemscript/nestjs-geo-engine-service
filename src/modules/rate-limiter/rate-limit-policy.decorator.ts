@@ -19,6 +19,13 @@ export const ADDRESS_RATE_LIMIT: RateLimitPolicy = {
   windowSeconds: 60,
 };
 
+export const DISTANCE_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'distance',
+  limit: 1_000,
+  ceilingPerMinute: 1_200,
+  windowSeconds: 60,
+};
+
 export const GEOCODING_ADDRESS_RATE_LIMIT: RateLimitPolicy = {
   scope: 'geocoding-address',
   limit: 60,

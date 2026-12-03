@@ -30,6 +30,7 @@ const groups = [
     links: [
       { href: '/address', label: 'Address API', description: 'Browse countries and administrative areas.' },
       { href: '/geocoding', label: 'Geocoding API', description: 'Search addresses, places, and coordinates.' },
+      { href: '/distance', label: 'Distance API', description: 'Calculate distances and find nearby coordinates.' },
       { href: '/maps', label: 'Maps API', description: 'Review map style providers and tile endpoints.' },
     ],
   },
