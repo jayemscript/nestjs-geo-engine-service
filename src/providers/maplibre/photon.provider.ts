@@ -27,7 +27,7 @@ export class PhotonProvider implements GeocodingProvider {
       url.searchParams.set('limit', String(request.limit));
       if (request.countryCode) url.searchParams.set('countrycode', request.countryCode);
     }
-    const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw Object.assign(new Error('Photon request failed'), { status: response.status });
     const payload = await response.json() as { features?: any[] };
     if (!Array.isArray(payload.features)) throw Object.assign(new Error('Malformed Photon response'), { status: 502 });

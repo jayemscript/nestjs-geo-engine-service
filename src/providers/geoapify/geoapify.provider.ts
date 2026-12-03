@@ -38,7 +38,7 @@ export class GeoapifyProvider implements GeocodingProvider {
       url.searchParams.set('lon', String(request.longitude));
       url.searchParams.set('at', request.at);
     }
-    const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     const payload = await response.json().catch(() => ({})) as any;
     if (response.status === 401 || response.status === 403) throw Object.assign(new Error('Geoapify rejected its API key'), { code: 'PROVIDER_KEY_INVALID', status: 503 });
     if (!response.ok) throw Object.assign(new Error('Geoapify request failed'), { status: response.status });

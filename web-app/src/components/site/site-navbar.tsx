@@ -13,6 +13,7 @@ const links = [
   { href: '/geocoding', label: 'Geocoding API' },
   { href: '/rate-limiting', label: 'Rate limits' },
   { href: '/picker', label: 'Picker' },
+  { href: '/map-viewer', label: 'Map viewer' },
   { href: '/health', label: 'Health' },
 ];
 

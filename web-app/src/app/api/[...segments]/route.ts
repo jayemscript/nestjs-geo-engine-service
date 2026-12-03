@@ -75,7 +75,11 @@ export async function GET(request: Request, context: { params: Promise<{ segment
     const payload = await upstream.text();
     return new NextResponse(payload, {
       status: upstream.status,
-      headers: { 'Content-Type': upstream.headers.get('content-type') ?? 'application/json', 'Cache-Control': 'no-store' },
+      headers: {
+        'Content-Type': upstream.headers.get('content-type') ?? 'application/json',
+        'Cache-Control': 'no-store',
+        ...(upstream.headers.get('Retry-After') ? { 'Retry-After': upstream.headers.get('Retry-After')! } : {}),
+      },
     });
   } catch {
     return json({ code: 'GEO_ENGINE_UNAVAILABLE', message: `Could not reach the Geo Engine at ${baseUrl}. Check GEO_ENGINE_BASE_URL in the web app server environment.` }, 503);

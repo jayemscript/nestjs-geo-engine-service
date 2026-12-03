@@ -95,7 +95,17 @@ export function ShippingAddressFields() {
 
 `/api/geo` is an example host-app BFF URL. It should proxy the Geo Engine Address API and attach the app credentials on the server. `createAddressPickerClient` accepts any base URL and an optional custom `fetch`, so apps can use their own session, headers, and transport. `initialSelection` restores a saved path through the selected area’s ancestors. `onChange` receives the country and ordered area path.
 
-The picker is for administrative areas such as region, province, city, and barangay. Use the Geo Engine Geocoding API’s `address-autocomplete` operation for street/building completion and coordinates. The map viewer is not included yet.
+The picker is for administrative areas such as region, province, city, and barangay. Use the Geo Engine Geocoding API’s `address-autocomplete` operation for street/building completion and coordinates.
+
+## Copy the map viewer
+
+Copy `src/components/customs/map-viewer` and the shadcn `button.tsx`, `input.tsx`, and `label.tsx` primitives into the consuming app. Install `maplibre-gl`, `lucide-react`, `class-variance-authority`, `clsx`, and `tailwind-merge`. Include `maplibre-gl/dist/maplibre-gl.css` in the global stylesheet and configure the same `@/*` alias and Tailwind theme used by the address picker.
+
+The viewer uses MapLibre GL JS and the keyless OpenFreeMap Liberty, Positron, and Dark styles, based on OpenStreetMap data. OpenStreetMap Standard is included as a raster fallback if the initial vector style fails to load. The viewer keeps map source attribution visible. Supply `mapStyles` as `{ id, label, style }[]` to replace the defaults, choose `defaultMapStyleId`, and set `showMapStyleSelector={false}` to lock the chosen style. Pass `initialCenter`, `initialZoom`, `countryCode`, and `onSelect` as needed.
+
+Create a client with `createMapViewerClient('/api/geo')` or point it at another BFF that proxies the Geo Engine `/geocoding/forward`, `/geocoding/address-autocomplete`, and `/geocoding/reverse` routes. The BFF attaches app credentials server-side. The viewer does not call the provider directly. IP and timezone lookup are not part of this component.
+
+The repository demo is at `/map-viewer`. It uses the configured web app API proxy. Its map tiles can render without Geo Engine credentials, while geocoding requires the server-side `GEO_ENGINE_BASE_URL`, `GEO_ENGINE_APP_ID`, and `GEO_ENGINE_API_KEY` settings described above.
 
 ## Web routes
 
@@ -106,6 +116,7 @@ The app uses a shared responsive navigation and footer across these routes:
 - `/address` — complete Address API guide from the canonical Markdown file
 - `/geocoding` — complete Geocoding API guide from the canonical Markdown file
 - `/picker` — interactive picker demo, copyable React example, and setup details
+- `/map-viewer` — interactive OpenStreetMap viewer and Photon geocoding demo
 - `/address` — live Address API request explorer plus the complete guide
 - `/geocoding` — live Photon-backed request explorer plus the complete guide; BYOK-only routes are docs-only
 - `/health` — health endpoint example
