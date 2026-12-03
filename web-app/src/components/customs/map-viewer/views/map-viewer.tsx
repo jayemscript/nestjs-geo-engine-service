@@ -16,8 +16,6 @@ export const DEFAULT_MAP_STYLES: MapStyleOption[] = [
   { id: 'liberty', label: 'Liberty', style: 'https://tiles.openfreemap.org/styles/liberty' },
   { id: 'positron', label: 'Positron', style: 'https://tiles.openfreemap.org/styles/positron' },
   { id: 'dark', label: 'Dark', style: 'https://tiles.openfreemap.org/styles/dark' },
-  { id: '3d', label: '3D', style: 'https://tiles.openfreemap.org/styles/3d' },
-
   {
     id: 'osm-raster',
     label: 'OpenStreetMap Standard',
