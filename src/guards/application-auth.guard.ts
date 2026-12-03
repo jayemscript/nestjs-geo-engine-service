@@ -26,7 +26,10 @@ export class ApplicationAuthGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
-    const request = context.switchToHttp().getRequest<{ headers: Record<string, string | string[] | undefined> }>();
+    const request = context.switchToHttp().getRequest<{
+      headers: Record<string, string | string[] | undefined>;
+      geoEngineApplicationId?: string;
+    }>();
     const appId = request.headers['x-app-id'];
     const apiKey = request.headers['x-api-key'];
     if (typeof appId !== 'string' || typeof apiKey !== 'string') return this.reject();
@@ -41,6 +44,7 @@ export class ApplicationAuthGuard implements CanActivate {
       const suppliedHash = Buffer.from(createHash('sha256').update(match[2]).digest('hex'));
       const storedHash = Buffer.from(credential.secretHash);
       if (suppliedHash.length !== storedHash.length || !timingSafeEqual(suppliedHash, storedHash)) return this.reject();
+      request.geoEngineApplicationId = application.id;
       return true;
     }
 
@@ -48,7 +52,10 @@ export class ApplicationAuthGuard implements CanActivate {
     if (mainKey && apiKey && !CREDENTIAL_PREFIX.test(apiKey)) {
       const supplied = Buffer.from(createHash('sha256').update(apiKey).digest());
       const expected = Buffer.from(createHash('sha256').update(mainKey).digest());
-      if (timingSafeEqual(supplied, expected)) return true;
+      if (timingSafeEqual(supplied, expected)) {
+        request.geoEngineApplicationId = application.id;
+        return true;
+      }
     }
     return this.reject();
   }

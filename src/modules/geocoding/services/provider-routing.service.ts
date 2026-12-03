@@ -34,7 +34,7 @@ export class ProviderRoutingService {
 
   private throwProviderError(error: unknown): never {
     const failure = error as { status?: number; name?: string };
-    if (failure.name === 'TimeoutError' || failure.name === 'AbortError') throw new GatewayTimeoutException({ code: 'PROVIDER_TIMEOUT', message: 'The geocoding provider did not respond in time.' });
+    if (failure.name === 'TimeoutError' || failure.name === 'AbortError') throw new GatewayTimeoutException({ code: 'PROVIDER_TIMEOUT', message: 'The geocoding provider did not respond within 8 seconds. Check outbound access from the Geo Engine server to its configured provider URL, then retry.' });
     if (failure.status === 502) throw new BadGatewayException({ code: 'PROVIDER_INVALID_RESPONSE', message: 'The geocoding provider returned an invalid response.' });
     throw new ServiceUnavailableException({ code: failure.status === 429 ? 'PROVIDER_RATE_LIMITED' : 'PROVIDER_UNAVAILABLE', message: 'The selected geocoding provider is currently unavailable.' });
   }

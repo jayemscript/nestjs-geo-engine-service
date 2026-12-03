@@ -1,0 +1,24 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { MarkdownDocument } from './markdown-document';
+import { PageHeading } from '@/components/site/page-heading';
+import { LiveApiExplorer } from '@/components/api-explorer/live-api-explorer';
+
+async function loadGuide(path: string, title: string) {
+  "use cache";
+  try {
+    return await readFile(resolve(process.cwd(), '..', path), 'utf8');
+  } catch {
+    return `# ${title}\n\nThe source guide could not be loaded. Run this web app from the repository so it can read the canonical API documentation.`;
+  }
+}
+
+export async function ApiGuidePage({ path, title, eyebrow, description, liveCategory }: { path: string; title: string; eyebrow: string; description: string; liveCategory?: 'address' | 'geocoding' | 'health' }) {
+  const source = await loadGuide(path, title);
+  return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
+    <PageHeading eyebrow={eyebrow} title={title} description={description} />
+    {liveCategory === 'geocoding' && <p className="mb-4 rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 text-sm leading-6">The live tester sends <code>x-provider-key: photon-komoot</code> for forward, reverse, and full-address autocomplete. Geoapify-backed IP/timezone calls and requests that use your own provider key are documented below and are not sent through this public demo.</p>}
+    {liveCategory && <div className="mb-8"><LiveApiExplorer category={liveCategory} /></div>}
+    <div className="min-w-0 rounded-2xl border bg-card p-4 shadow-sm sm:p-6 lg:p-8"><MarkdownDocument source={source} /></div>
+  </div>;
+}

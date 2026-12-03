@@ -1,15 +1,19 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   AddressAutocompleteDto,
   AddressQueryDto,
 } from '../dto/address-query.dto';
+import { ADDRESS_RATE_LIMIT, RateLimit } from '../../rate-limiter';
 import {
   AddressReadService,
   ListCountriesService,
 } from '../services/list-countries.service';
 
 @ApiTags('Address')
+@ApiHeader({ name: 'rate-limit', required: false, description: 'Optional quota override; accepted only when RATE_LIMITER=true on the server.' })
+@ApiHeader({ name: 'rate-time', required: false, description: 'Optional rolling window in seconds (1–300); accepted only when RATE_LIMITER=true on the server.' })
+@RateLimit(ADDRESS_RATE_LIMIT)
 @Controller('address')
 export class AddressController {
   constructor(

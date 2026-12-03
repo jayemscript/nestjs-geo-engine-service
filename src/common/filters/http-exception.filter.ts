@@ -17,6 +17,7 @@ function errorLabel(status: number): string {
     [HttpStatus.FORBIDDEN]: 'Forbidden',
     [HttpStatus.NOT_FOUND]: 'Not Found',
     [HttpStatus.CONFLICT]: 'Conflict',
+    [HttpStatus.TOO_MANY_REQUESTS]: 'Too Many Requests',
     [HttpStatus.UNPROCESSABLE_ENTITY]: 'Unprocessable Request',
     [HttpStatus.SERVICE_UNAVAILABLE]: 'Service Unavailable',
   };
@@ -56,6 +57,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
         code = details.code;
       } else {
         message = `${errorLabel(status)}. Please check your request and try again.`;
+      }
+    }
+
+    if (status === HttpStatus.TOO_MANY_REQUESTS && !code) {
+      code = 'RATE_LIMIT_EXCEEDED';
+      if (!message || message === 'Something went wrong. Please try again later.') {
+        message = 'Request limit reached. Please wait before trying again.';
       }
     }
 

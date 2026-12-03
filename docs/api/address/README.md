@@ -28,6 +28,8 @@ For each request, add `x-app-id: {{appId}}` and `x-api-key: {{apiKey}}`. Use the
 
 Country codes are ISO alpha-2 codes. `code` in API responses is the service-issued area code. Source dataset codes are retained separately.
 
+The Address API default rate limit is 200 requests per consuming app per rolling minute. See the [rate-limiting guide](../rate-limiting/README.md) for response headers, optional overrides, and deployment limits.
+
 ## cURL examples
 
 List available countries:
