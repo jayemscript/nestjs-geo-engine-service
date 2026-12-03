@@ -22,6 +22,10 @@ The optional OSM dataset is stored in the existing PostgreSQL database in its ow
 
 Google Maps and Mapbox are listed as deferred providers. There is no persistence or cache for geocoding requests.
 
+### Maps
+
+The Maps API lists provider styles and proxies authenticated Geoapify raster tiles using the existing server-side `GEOAPIFY_API_KEY`. The keyless OpenFreeMap styles remain the web viewer defaults. The web app's interactive map does not request paid tiles. Private consuming apps can load the catalog and proxy paid tiles through their own BFF. Self-hosted map tiles are deferred.
+
 ## Requirements
 
 - Node.js compatible with the repository's TypeScript target
@@ -88,6 +92,7 @@ pnpm app -- expire <credential-id>
 
 - [Address API](docs/api/address/README.md) includes administrative catalog endpoints and Postman/cURL examples.
 - [Geocoding API](docs/api/geocoding/README.md) includes provider selection, normalized and raw provider response examples, errors, and Postman/cURL requests.
+- [Maps API](docs/api/maps/README.md) covers style catalog and tile endpoints, keyless styles, Geoapify setup, and Postman/cURL requests.
 - [Self-hosted Geocoding guide](web-app/docs/self-hosting.md) explains the PostGIS dataset and PBF import workflow.
 
 ## Typical client architecture

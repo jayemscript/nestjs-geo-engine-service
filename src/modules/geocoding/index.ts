@@ -6,7 +6,7 @@ import { ReverseGeocodingService } from './services/reverse-geocoding.service';
 import { AddressAutocompleteService } from './services/address-autocomplete.service';
 import { IpGeocodingService } from './services/ip-geocoding.service';
 import { TimezoneGeocodingService } from './services/timezone-geocoding.service';
-import { GeoapifyProvider } from '../../providers/geoapify/geoapify.provider';
+import { GeoapifyProvider } from '../../providers/geoapify';
 import { PhotonProvider } from '../../providers/maplibre/photon.provider';
 import { SelfHostedGeocodingProvider } from '../../providers/self-hosted';
 

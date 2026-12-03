@@ -18,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The Address and Geocoding guides render from `docs/api/address/README.md` and `docs/api/geocoding/README.md`; they remain available if the API is stopped.
+Open `http://localhost:3000`. The Address, Geocoding, and Maps guides render from their canonical Markdown files in `docs/api`; they remain available if the API is stopped.
 
 ## Seed the address catalog
 
@@ -105,11 +105,11 @@ The `/self-hosting` page and [its source guide](docs/self-hosting.md) cover the 
 
 Copy `src/components/customs/map-viewer` and the shadcn `button.tsx`, `input.tsx`, and `label.tsx` primitives into the consuming app. Install `maplibre-gl`, `lucide-react`, `class-variance-authority`, `clsx`, and `tailwind-merge`. Include `maplibre-gl/dist/maplibre-gl.css` in the global stylesheet and configure the same `@/*` alias and Tailwind theme used by the address picker.
 
-The viewer uses MapLibre GL JS and the keyless OpenFreeMap Liberty, Positron, and Dark styles, based on OpenStreetMap data. OpenStreetMap Standard is included as a raster fallback if the initial vector style fails to load. The viewer keeps map source attribution visible. Supply `mapStyles` as `{ id, label, style }[]` to replace the defaults, choose `defaultMapStyleId`, and set `showMapStyleSelector={false}` to lock the chosen style. Pass `initialCenter`, `initialZoom`, `countryCode`, and `onSelect` as needed.
+The viewer uses MapLibre GL JS and keyless OpenFreeMap Liberty, Positron, and Dark styles, based on OpenStreetMap data. OpenStreetMap Standard is included as a raster fallback if the initial vector style fails to load. Supply `mapStyles` as `{ id, label, style, usageType?, availability? }[]` to replace the defaults, choose `defaultMapStyleId`, and set `showMapStyleSelector={false}` to lock the chosen style. The interactive web app loads open-source styles only. Private consuming apps can use `createMapStylesClient(baseUrl)` to load the authenticated Geo Engine catalog and build Geoapify raster styles through their own BFF. Geoapify tile keys stay on the Geo Engine server. The BFF proxies `/maps/styles` and `/maps/styles/:styleId/tiles/:z/:x/:y.png`. Open-source tile providers do not require provider API keys. Pass `initialCenter`, `initialZoom`, `countryCode`, and `onSelect` as needed.
 
 Create a client with `createMapViewerClient('/api/geo')` or point it at another BFF that proxies the Geo Engine `/geocoding/forward`, `/geocoding/address-autocomplete`, and `/geocoding/reverse` routes. The BFF attaches app credentials server-side. The viewer does not call the provider directly. IP and timezone lookup are not part of this component.
 
-The repository demo is at `/map-viewer`. It uses the configured web app API proxy. Its map tiles can render without Geo Engine credentials, while geocoding requires the server-side `GEO_ENGINE_BASE_URL`, `GEO_ENGINE_APP_ID`, and `GEO_ENGINE_API_KEY` settings described above.
+The repository demo is at `/map-viewer`. It loads keyless styles directly. Geocoding requires the server-side `GEO_ENGINE_BASE_URL`, `GEO_ENGINE_APP_ID`, and `GEO_ENGINE_API_KEY` settings described above. The `/maps` page documents paid tile setup without loading paid tiles in the web app.
 
 ## Web routes
 
@@ -119,6 +119,7 @@ The app uses a shared responsive navigation and footer across these routes:
 - `/setup` — consuming-app authentication and request flow
 - `/address` — complete Address API guide from the canonical Markdown file
 - `/geocoding` — complete Geocoding API guide from the canonical Markdown file
+- `/maps` — Maps API endpoints and paid provider setup guide
 - `/picker` — interactive picker demo, copyable React example, and setup details
 - `/self-hosting` — Windows/PostGIS setup and OSM PBF import guide
 - `/map-viewer` — interactive worldwide map viewer with self-hosted-first geocoding and Photon fallback

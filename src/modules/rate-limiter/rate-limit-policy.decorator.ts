@@ -40,6 +40,20 @@ export const GEOCODING_TIMEZONE_RATE_LIMIT: RateLimitPolicy = {
   windowSeconds: 60,
 };
 
+export const MAP_STYLE_CATALOG_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'map-style-catalog',
+  limit: 60,
+  ceilingPerMinute: 120,
+  windowSeconds: 60,
+};
+
+export const MAP_TILE_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'map-tile',
+  limit: 120,
+  ceilingPerMinute: 600,
+  windowSeconds: 60,
+};
+
 export const HEALTH_RATE_LIMIT: RateLimitPolicy = {
   scope: 'health',
   limit: 60,
