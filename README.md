@@ -1,5 +1,7 @@
 # NestJS Geo Engine Service
 
+**Current version: 0.1.6**
+
 A stateless geospatial API for consuming applications. The service currently provides application credential management, a read-only administrative address catalog, and provider-backed geocoding. Consumer apps can call the Geo Engine through their backend-for-frontend (BFF), keeping service and provider credentials on the server.
 
 ## Current features

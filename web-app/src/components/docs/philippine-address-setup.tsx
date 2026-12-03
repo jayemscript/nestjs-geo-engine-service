@@ -1,0 +1,10 @@
+export function PhilippineAddressSetup() {
+  return <section className="mb-6 rounded-2xl border border-sky-500/30 bg-sky-500/5 p-5 sm:p-6">
+    <h2 className="text-lg font-semibold">Load the Philippines address data</h2>
+    <p className="mt-2 text-sm leading-6 text-muted-foreground">The Geo Engine repository already includes the Philippines region, province, city, district, and barangay JSON seed files under <code>src/seed/address/json</code>. They were prepared from the <a href="https://github.com/isaacdarcilla/philippine-addresses" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">philippine-addresses project</a>. You do not need to download a dataset separately.</p>
+    <p className="mt-3 text-sm leading-6 text-muted-foreground">Start PostgreSQL and configure the repository's existing database connection. From the repository root run <code>make seed_address</code>, or from the <code>web-app</code> directory run <code>make seed-address</code>. This applies the address migration and seeds the catalog. The seed can be run again safely to fill in missing source rows.</p>
+    <p className="mt-3 text-sm leading-6 text-muted-foreground">For the live API examples and picker, start Geo Engine and create the local development credentials with <code>NODE_ENV=development</code> and <code>make app_seed_dev</code> from the repository root, or <code>make seed-dev-apps</code> from <code>web-app</code>. Put the printed <code>postman</code> app ID and key in <code>web-app/.env.local</code>, then restart Next.js.</p>
+    <pre className="mt-4 max-w-full overflow-auto rounded-xl bg-zinc-950 p-4 text-xs leading-5 text-zinc-100"><code>{'GEO_ENGINE_BASE_URL=http://localhost:8000\nGEO_ENGINE_APP_ID=postman\nGEO_ENGINE_API_KEY=<credential-id>.<secret>'}</code></pre>
+    <p className="mt-3 text-sm leading-6 text-muted-foreground">The browser examples call the web app's same-origin proxy. It adds these credentials on the server. See the <a href="/setup" className="font-medium underline underline-offset-4">authentication setup</a> for details.</p>
+  </section>;
+}

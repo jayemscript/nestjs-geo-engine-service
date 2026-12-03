@@ -1,6 +1,6 @@
 # Geo Engine web app
 
-This Next.js app is the browser documentation site and a source of reusable React examples for the Geo Engine service. The address picker and map viewer are optional client-side examples that can be copied into another React or Next.js app and customized to fit the host project. They are not required to use the Geo Engine. The service is headless: its Address and Geocoding APIs return data without a map client. A map SDK is only needed when a frontend needs to render interactive maps, tiles, or pins.
+This Next.js app is the browser documentation site and a source of reusable React examples for the Geo Engine service. The address picker and map viewer are optional client-side examples that can be copied into another React or Next.js app and customized to fit the host project. They are not required to use the Geo Engine. The service is headless: its Address, Geocoding, Distance, and Geofencing APIs return data without a map client. A map SDK is only needed when a frontend needs to render interactive maps, tiles, or pins.
 
 ## Run locally
 
@@ -18,17 +18,21 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The Address, Geocoding, and Maps guides render from their canonical Markdown files in `docs/api`; they remain available if the API is stopped.
+Open `http://localhost:3000`. The Address, Geocoding, Distance, Geofencing, and Maps guides render from their canonical Markdown files in `docs/api`; they remain available if the API is stopped.
 
 ## Seed the address catalog
 
-From the repository root, run the existing address seed target after configuring the database:
+The Address API and picker need the Philippines country and administrative-area rows in PostgreSQL. Configure the database as described in the repository root `.env.example`, then run the seed from either the repository root or `web-app`:
 
 ```bash
+# From the repository root
 make seed_address
+
+# Or from web-app
+make seed-address
 ```
 
-The command runs the address migration and seeds the supported country/area catalog. The picker currently displays the Philippines. With a single available country it selects that country automatically and starts at its root area (Region).
+The target runs the address migration and seeds the supported country and area catalog, including Philippines regions, provinces, cities, and barangays. Run it again after updating the seed source if needed. The picker displays the Philippines and starts at its root region.
 
 ## Configure the local picker demo
 
@@ -40,13 +44,15 @@ GEO_ENGINE_APP_ID=postman
 GEO_ENGINE_API_KEY=<credential-id>.<secret>
 ```
 
-Use a credential belonging to an app registered with this Geo Engine. For a local development credential, run from the repository root:
+Use a credential belonging to an app registered with this Geo Engine. For a local development credential, set `NODE_ENV=development` and run from the repository root:
 
 ```bash
 pnpm app -- seed-dev
 ```
 
-Copy the printed app ID and API key into `.env.local`, then restart `pnpm dev`. Never prefix these values with `NEXT_PUBLIC_`: they must stay server-side. For a serverless deployment, configure the same values as server-side environment variables and set `GEO_ENGINE_BASE_URL` to the deployed Geo Engine URL. The proxy does not forward user-supplied provider keys. Geoapify-backed IP and timezone operations remain documentation-only in the public tester. The API reference pages render without these credentials.
+Or run `make seed-dev-apps` from `web-app` with `NODE_ENV=development` set in the environment. Copy the printed `postman` app ID and its issued API key into `.env.local`, then restart `pnpm dev`. Never prefix these values with `NEXT_PUBLIC_`: they must stay server-side. For a serverless deployment, configure the same values as server-side environment variables and set `GEO_ENGINE_BASE_URL` to the deployed Geo Engine URL. The browser examples use the authenticated server proxy. Geoapify-backed IP and timezone operations remain documentation-only in the public tester. The API reference pages render without these credentials.
+
+For a first local Address API and picker setup, start PostgreSQL and Geo Engine, run `make seed-address`, issue the development app credential with `make seed-dev-apps`, put the printed `postman` values in `web-app/.env.local`, and start the web app. The root Makefile runs the required database migration before seeding the Philippines catalog.
 
 ## Copy the address picker
 
@@ -121,7 +127,8 @@ The app uses a shared responsive navigation and footer across these routes:
 - `/setup` — consuming-app authentication and request flow
 - `/address` — complete Address API guide from the canonical Markdown file
 - `/geocoding` — complete Geocoding API guide from the canonical Markdown file
-- `/distance` — public coordinate calculations, request examples, and rate limits
+- `/distance` — authenticated coordinate calculations, request examples, and rate limits
+- `/geofencing` — authenticated bounding-box and polygon checks with a live point-in-zone example
 - `/maps` — Maps API endpoints and paid provider setup guide
 - `/rate-limiting` — quotas, optional overrides, and deployment notes
 - `/picker` — interactive picker demo, copyable React example, and setup details
