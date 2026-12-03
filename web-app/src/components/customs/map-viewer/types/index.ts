@@ -4,6 +4,14 @@ export interface MapStyleOption {
   id: string;
   label: string;
   style: string | StyleSpecification;
+  provider?: string;
+  usageType?: 'open-source' | 'paid' | 'self-hosted';
+  availability?: 'available' | 'requires-api-key' | 'documentation-only' | 'unavailable';
+  availabilityMessage?: string | null;
+}
+
+export interface MapStylesClient {
+  list(): Promise<MapStyleOption[]>;
 }
 
 export interface MapViewerSelection {

@@ -12,7 +12,6 @@ Limits are scoped to the authenticated consuming application and API group. Forw
 | Forward, reverse, and address autocomplete | 60 combined per 60 seconds | 120 combined per 60 seconds |
 | IP geocoding | 30 per 60 seconds | 60 per 60 seconds |
 | Timezone geocoding | 30 per 60 seconds | 60 per 60 seconds |
-| Health | 60 per 60 seconds | 120 per 60 seconds |
 
 An additional pre-authentication safety limit allows 1,200 requests per client IP per minute across routes. Configure `TRUST_PROXY_HOPS` to match the trusted reverse proxy chain so IP-based protection uses the actual client IP.
 
@@ -47,4 +46,4 @@ Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Win
 
 ## Deployment notes
 
-The in-memory counters are local to one running process. They reset on restart and are not shared between serverless instances. This gives a useful per-instance baseline without Redis, but it is not a globally coordinated quota. For a public hosted service, also configure request limits at the hosting platform, gateway, or trusted BFF; suggested starting caps are 120 Address API requests, 20 open-provider geocoding requests, and 30 health requests per client IP per minute. Revisit those values using observed traffic and provider terms. A future shared store can coordinate counters across instances when one is available.
+The in-memory counters are local to one running process. They reset on restart and are not shared between serverless instances. This gives a useful per-instance baseline without Redis, but it is not a globally coordinated quota. For a public hosted service, also configure request limits at the hosting platform, gateway, or trusted BFF; suggested starting caps are 120 Address API requests and 20 open-provider geocoding requests per client IP per minute. Revisit those values using observed traffic and provider terms. A future shared store can coordinate counters across instances when one is available.

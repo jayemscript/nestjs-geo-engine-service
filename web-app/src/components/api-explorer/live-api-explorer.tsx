@@ -5,24 +5,23 @@ import { LoaderCircle, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 type Field = { name: string; label: string; placeholder?: string; required?: boolean; location?: 'query' | 'path' };
-type Operation = { id: string; label: string; group: string; fields: Field[]; provider?: string; path: (values: Record<string, string>) => string };
+type Operation = { id: string; label: string; group: string; fields: Field[]; path: (values: Record<string, string>) => string };
 
 const operations: Operation[] = [
-  { id: 'health', label: 'Service health', group: 'Service', fields: [], path: () => '/api/health' },
   { id: 'countries', label: 'List countries', group: 'Address API', fields: [], path: () => '/api/address/countries' },
   { id: 'area-types', label: 'List country area types', group: 'Address API', fields: [{ name: 'countryCode', label: 'Country code', placeholder: 'PH', required: true, location: 'path' }], path: (values) => `/api/address/countries/${encodeURIComponent(values.countryCode)}/area-types` },
   { id: 'areas', label: 'Browse areas', group: 'Address API', fields: [{ name: 'countryCode', label: 'Country code', placeholder: 'PH', required: true, location: 'path' }, { name: 'parentCode', label: 'Parent area code', placeholder: 'Optional' }, { name: 'limit', label: 'Limit', placeholder: '10' }, { name: 'offset', label: 'Offset', placeholder: '0' }], path: (values) => `/api/address/countries/${encodeURIComponent(values.countryCode)}/areas` },
   { id: 'area-lookup', label: 'Get an area and its ancestors', group: 'Address API', fields: [{ name: 'countryCode', label: 'Country code', placeholder: 'PH', required: true, location: 'path' }, { name: 'areaCode', label: 'Area code', placeholder: 'PH-000001', required: true, location: 'path' }], path: (values) => `/api/address/countries/${encodeURIComponent(values.countryCode)}/areas/${encodeURIComponent(values.areaCode)}` },
   { id: 'address-search', label: 'Search administrative areas', group: 'Address API', fields: [{ name: 'countryCode', label: 'Country code', placeholder: 'PH', required: true, location: 'path' }, { name: 'q', label: 'Search text', placeholder: 'Quezon', required: true }, { name: 'key', label: 'Area type key', placeholder: 'city (optional)' }], path: (values) => `/api/address/countries/${encodeURIComponent(values.countryCode)}/autocomplete` },
-  { id: 'forward', label: 'Forward geocoding', group: 'Open provider · Photon', provider: 'photon-komoot', fields: [{ name: 'q', label: 'Address or place', placeholder: '38 Upper Montagu Street, London', required: true }, { name: 'countryCode', label: 'Country code', placeholder: 'GB' }, { name: 'limit', label: 'Result limit', placeholder: '5' }], path: () => '/api/geocoding/forward' },
-  { id: 'reverse', label: 'Reverse geocoding', group: 'Open provider · Photon', provider: 'photon-komoot', fields: [{ name: 'lat', label: 'Latitude', placeholder: '51.5138', required: true }, { name: 'lon', label: 'Longitude', placeholder: '-0.1436', required: true }, { name: 'limit', label: 'Result limit', placeholder: '1' }], path: () => '/api/geocoding/reverse' },
-  { id: 'address-autocomplete', label: 'Full address autocomplete', group: 'Open provider · Photon', provider: 'photon-komoot', fields: [{ name: 'q', label: 'Address text', placeholder: '38 Upper Montagu', required: true }, { name: 'countryCode', label: 'Country code', placeholder: 'GB' }, { name: 'limit', label: 'Result limit', placeholder: '5' }], path: () => '/api/geocoding/address-autocomplete' },
+  { id: 'forward', label: 'Forward geocoding', group: 'Geocoding API', fields: [{ name: 'q', label: 'Address or place', placeholder: '38 Upper Montagu Street, London', required: true }, { name: 'countryCode', label: 'Country code', placeholder: 'PH' }, { name: 'limit', label: 'Result limit', placeholder: '5' }], path: () => '/api/geocoding/forward' },
+  { id: 'reverse', label: 'Reverse geocoding', group: 'Geocoding API', fields: [{ name: 'lat', label: 'Latitude', placeholder: '14.5995', required: true }, { name: 'lon', label: 'Longitude', placeholder: '120.9842', required: true }, { name: 'limit', label: 'Result limit', placeholder: '1' }], path: () => '/api/geocoding/reverse' },
+  { id: 'address-autocomplete', label: 'Full address autocomplete', group: 'Geocoding API', fields: [{ name: 'q', label: 'Address text', placeholder: 'Quezon Boulevard, Manila', required: true }, { name: 'countryCode', label: 'Country code', placeholder: 'PH' }, { name: 'limit', label: 'Result limit', placeholder: '5' }], path: () => '/api/geocoding/address-autocomplete' },
 ];
 
-export function LiveApiExplorer({ category }: { category?: 'address' | 'geocoding' | 'health' }) {
-  const visibleOperations = operations.filter((operation) => !category || (category === 'address' ? operation.group === 'Address API' : category === 'health' ? operation.group === 'Service' : operation.group === 'Open provider · Photon'));
+export function LiveApiExplorer({ category }: { category?: 'address' | 'geocoding' }) {
+  const visibleOperations = operations.filter((operation) => !category || (category === 'address' ? operation.group === 'Address API' : operation.group === 'Geocoding API'));
   const [operationId, setOperationId] = useState(visibleOperations[0]?.id ?? '');
-  const [values, setValues] = useState<Record<string, string>>({ countryCode: category === 'geocoding' ? 'GB' : 'PH', limit: '5', offset: '0' });
+  const [values, setValues] = useState<Record<string, string>>({ countryCode: 'PH', limit: '5', offset: '0' });
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<number | null>(null);
   const [response, setResponse] = useState('');
@@ -43,7 +42,6 @@ export function LiveApiExplorer({ category }: { category?: 'address' | 'geocodin
     setRequestError(null);
     try {
       const headers: Record<string, string> = { Accept: 'application/json' };
-      if (operation.provider) headers['x-provider-key'] = operation.provider;
       const result = await fetch(`${url.pathname}${url.search}`, { headers, cache: 'no-store' });
       const text = await result.text();
       setStatus(result.status);

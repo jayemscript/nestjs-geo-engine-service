@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GeocodingOperation, GeocodingProvider, ProviderExecution, ProviderRequest, StandardAddressResult, emptyAddress } from '../../common/providers';
 
+const PHOTON_REQUEST_TIMEOUT_MS = 10_000;
+
 @Injectable()
 export class PhotonProvider implements GeocodingProvider {
   readonly name = 'photon-komoot';
@@ -27,7 +29,10 @@ export class PhotonProvider implements GeocodingProvider {
       url.searchParams.set('limit', String(request.limit));
       if (request.countryCode) url.searchParams.set('countrycode', request.countryCode);
     }
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const response = await fetch(url, {
+      headers: { Accept: 'application/geo+json, application/json' },
+      signal: AbortSignal.timeout(PHOTON_REQUEST_TIMEOUT_MS),
+    });
     if (!response.ok) throw Object.assign(new Error('Photon request failed'), { status: response.status });
     const payload = await response.json() as { features?: any[] };
     if (!Array.isArray(payload.features)) throw Object.assign(new Error('Malformed Photon response'), { status: 502 });

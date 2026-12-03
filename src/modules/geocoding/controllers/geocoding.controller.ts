@@ -10,7 +10,7 @@ import { AddressSearchDto, AutocompleteDto, IpGeocodingDto, ReverseGeocodingDto,
 import { GEOCODING_ADDRESS_RATE_LIMIT, GEOCODING_IP_RATE_LIMIT, GEOCODING_TIMEZONE_RATE_LIMIT, RateLimit } from '../../rate-limiter';
 
 @ApiTags('Geocoding')
-@ApiHeader({ name: 'x-provider-key', required: false, description: 'Provider selector: geoapify, photon-komoot, or maplibre. This is not the provider API secret.' })
+@ApiHeader({ name: 'x-provider-key', required: false, description: 'Provider selector: self-hosted, geoapify, photon-komoot, or maplibre. This is not the provider API secret.' })
 @ApiHeader({ name: 'x-provide-key', required: false, description: 'Deprecated alias for x-provider-key.' })
 @ApiHeader({ name: 'rate-limit', required: false, description: 'Optional quota override; accepted only when RATE_LIMITER=true on the server.' })
 @ApiHeader({ name: 'rate-time', required: false, description: 'Optional rolling window in seconds (1–300); accepted only when RATE_LIMITER=true on the server.' })

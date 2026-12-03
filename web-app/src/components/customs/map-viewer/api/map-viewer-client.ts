@@ -5,7 +5,7 @@ export function createMapViewerClient(baseUrl: string, customFetch: typeof fetch
   async function request(operation: string, params: Record<string, string>, signal?: AbortSignal) {
     const query = new URLSearchParams(params);
     const response = await customFetch(`${root}/geocoding/${operation}?${query}`, {
-      headers: { Accept: 'application/json', 'x-provider-key': 'photon-komoot' }, signal,
+      headers: { Accept: 'application/json' }, signal,
     });
     if (!response.ok) {
       const payload = await response.json().catch(() => ({})) as { message?: string };

@@ -47,3 +47,5 @@ redis_data/
 
 src/seed/boostrap/*
 !src/seed/boostrap/app-boostrap.ts
+
+/imports

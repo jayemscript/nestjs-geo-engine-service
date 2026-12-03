@@ -16,6 +16,10 @@ revert_migration:
 seed_address: run_migration
 	npx ts-node -r tsconfig-paths/register src/seed/seed-address.ts
 
+# Example: make geocoding_seed file=philippines-latest.osm.pbf
+geocoding_seed:
+	npm run geocoding:seed -- --file "$(file)"
+
 # Examples:
 # make app_create slug=food-customer name="Food Customer App" client_type=web
 # make app_create slug=food-courier name="Food Courier App" client_type=mobile expires_at="2027-01-01T00:00:00Z"

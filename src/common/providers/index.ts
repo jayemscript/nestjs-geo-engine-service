@@ -134,6 +134,7 @@ export interface ProviderDefinition {
 }
 
 export const GEOCODING_PROVIDERS: ProviderDefinition[] = [
+  { name: 'self-hosted', description: 'Local OpenStreetMap dataset in PostGIS', features: ['forward', 'reverse', 'address-autocomplete'], usage: 'Self-hosted dataset', isPaid: false, isOpenSource: true, requiresApiKey: false },
   { name: 'geoapify', description: 'Geocoding, IP location, and timezone APIs', features: ['forward', 'reverse', 'address-autocomplete', 'ip', 'timezone'], usage: 'BYOK', isPaid: true, isOpenSource: false, requiresApiKey: true },
   { name: 'maplibre', description: 'MapLibre provider alias backed by Photon', features: ['forward', 'reverse', 'address-autocomplete'], usage: 'Keyless public Photon endpoint', isPaid: false, isOpenSource: true, requiresApiKey: false },
   { name: 'photon-komoot', description: 'Open source OpenStreetMap geocoder hosted by Komoot', features: ['forward', 'reverse', 'address-autocomplete'], usage: 'Public demo endpoint with fair use limits', isPaid: false, isOpenSource: true, requiresApiKey: false },
