@@ -91,9 +91,12 @@ async function bootstrap() {
     console.log('Swagger UI available at /docs');
   }
 
-  const port = Number(configService.getOrThrow('PORT'));
+  const configuredPort = configService.get<string>('PORT') ?? process.env.PORT;
+  const parsedPort = configuredPort ? Number(configuredPort) : 3000;
+  const port = Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
   await app.listen(port);
-  const nodeEnv = configService.getOrThrow<string>('NODE_ENV');
+  const nodeEnv =
+    configService.get<string>('NODE_ENV') ?? process.env.NODE_ENV ?? 'production';
 
   if (nodeEnv === 'development') {
     console.log(`Geo Engine SERVICES IS RUNNING: ${port}`);
