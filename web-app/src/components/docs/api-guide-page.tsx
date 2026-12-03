@@ -13,7 +13,7 @@ async function loadGuide(path: string, title: string) {
   }
 }
 
-export async function ApiGuidePage({ path, title, eyebrow, description, liveCategory }: { path: string; title: string; eyebrow: string; description: string; liveCategory?: 'address' | 'geocoding' | 'health' }) {
+export async function ApiGuidePage({ path, title, eyebrow, description, liveCategory }: { path: string; title: string; eyebrow: string; description: string; liveCategory?: 'address' | 'geocoding' }) {
   const source = await loadGuide(path, title);
   return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
     <PageHeading eyebrow={eyebrow} title={title} description={description} />

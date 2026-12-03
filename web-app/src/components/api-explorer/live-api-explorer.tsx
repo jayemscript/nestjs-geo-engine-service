@@ -8,7 +8,6 @@ type Field = { name: string; label: string; placeholder?: string; required?: boo
 type Operation = { id: string; label: string; group: string; fields: Field[]; path: (values: Record<string, string>) => string };
 
 const operations: Operation[] = [
-  { id: 'health', label: 'Service health', group: 'Service', fields: [], path: () => '/api/health' },
   { id: 'countries', label: 'List countries', group: 'Address API', fields: [], path: () => '/api/address/countries' },
   { id: 'area-types', label: 'List country area types', group: 'Address API', fields: [{ name: 'countryCode', label: 'Country code', placeholder: 'PH', required: true, location: 'path' }], path: (values) => `/api/address/countries/${encodeURIComponent(values.countryCode)}/area-types` },
   { id: 'areas', label: 'Browse areas', group: 'Address API', fields: [{ name: 'countryCode', label: 'Country code', placeholder: 'PH', required: true, location: 'path' }, { name: 'parentCode', label: 'Parent area code', placeholder: 'Optional' }, { name: 'limit', label: 'Limit', placeholder: '10' }, { name: 'offset', label: 'Offset', placeholder: '0' }], path: (values) => `/api/address/countries/${encodeURIComponent(values.countryCode)}/areas` },
@@ -19,8 +18,8 @@ const operations: Operation[] = [
   { id: 'address-autocomplete', label: 'Full address autocomplete', group: 'Geocoding API', fields: [{ name: 'q', label: 'Address text', placeholder: 'Quezon Boulevard, Manila', required: true }, { name: 'countryCode', label: 'Country code', placeholder: 'PH' }, { name: 'limit', label: 'Result limit', placeholder: '5' }], path: () => '/api/geocoding/address-autocomplete' },
 ];
 
-export function LiveApiExplorer({ category }: { category?: 'address' | 'geocoding' | 'health' }) {
-  const visibleOperations = operations.filter((operation) => !category || (category === 'address' ? operation.group === 'Address API' : category === 'health' ? operation.group === 'Service' : operation.group === 'Geocoding API'));
+export function LiveApiExplorer({ category }: { category?: 'address' | 'geocoding' }) {
+  const visibleOperations = operations.filter((operation) => !category || (category === 'address' ? operation.group === 'Address API' : operation.group === 'Geocoding API'));
   const [operationId, setOperationId] = useState(visibleOperations[0]?.id ?? '');
   const [values, setValues] = useState<Record<string, string>>({ countryCode: 'PH', limit: '5', offset: '0' });
   const [loading, setLoading] = useState(false);

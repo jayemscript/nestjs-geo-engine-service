@@ -26,6 +26,16 @@ Google Maps and Mapbox are listed as deferred providers. There is no persistence
 
 The Maps API lists provider styles and proxies authenticated Geoapify raster tiles using the existing server-side `GEOAPIFY_API_KEY`. The keyless OpenFreeMap styles remain the web viewer defaults. The web app's interactive map does not request paid tiles. Private consuming apps can load the catalog and proxy paid tiles through their own BFF. Self-hosted map tiles are deferred.
 
+## Public documentation app
+
+The `web-app/` Next.js project is a documentation site and contains optional copyable React examples. It is not required to consume the API. The Address API and Geocoding API are headless services: client applications can call them through a trusted server/BFF without a map client. A map client such as MapLibre is only needed to render a map, tiles, or pins.
+
+The [address picker example](https://github.com/jayemscript/nestjs-geo-engine-service/tree/main/web-app/src/components/customs/address-picker) handles administrative areas such as regions, cities, and barangays. The [map viewer example](https://github.com/jayemscript/nestjs-geo-engine-service/tree/main/web-app/src/components/customs/map-viewer) renders a map and uses the Geocoding API for search and reverse lookup. Clone this repository and copy either folder into a React/Next.js app; both are starting points that can be customized for the consuming app. If a copied component needs adaptation, the service APIs remain independently usable by other clients.
+
+The public documentation site's live examples use the Geo Engine's server-side proxy and only expose allowlisted Address and open-provider Geocoding reads. Health checks, BYOK operations, and paid map tiles are not exposed through the public web app. The browser does not receive the configured Geo Engine origin or server credentials. The web app must keep `GEO_ENGINE_BASE_URL`, `GEO_ENGINE_APP_ID`, and `GEO_ENGINE_API_KEY` in server-only environment variables. A proxy alone does not make a publicly reachable backend private; restrict backend ingress at the hosting network or gateway to trusted services.
+
+The web app's map demo uses keyless open-source map styles. To use Geoapify tiles in a private consuming app, create a provider key through [Geoapify MyProjects](https://myprojects.geoapify.com/) and keep it server-side. The public interactive demo does not load paid styles.
+
 ## Requirements
 
 - Node.js compatible with the repository's TypeScript target
@@ -93,6 +103,7 @@ pnpm app -- expire <credential-id>
 - [Address API](docs/api/address/README.md) includes administrative catalog endpoints and Postman/cURL examples.
 - [Geocoding API](docs/api/geocoding/README.md) includes provider selection, normalized and raw provider response examples, errors, and Postman/cURL requests.
 - [Maps API](docs/api/maps/README.md) covers style catalog and tile endpoints, keyless styles, Geoapify setup, and Postman/cURL requests.
+- [Web app guide](web-app/README.md) explains local setup, the public examples, and copying the address picker and map viewer into consuming applications.
 - [Self-hosted Geocoding guide](web-app/docs/self-hosting.md) explains the PostGIS dataset and PBF import workflow.
 
 ## Typical client architecture

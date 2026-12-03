@@ -21,7 +21,7 @@ export default function MapViewerPage() {
       description="Search full addresses with Geo Engine, select a map point for reverse lookup, and browse worldwide using keyless OpenStreetMap styles. The picker is an optional React example. The headless APIs also work with other clients."
     />
 
-    <p className="mb-4 rounded-xl border bg-card p-4 text-sm leading-6 text-muted-foreground">This interactive demo loads open-source map styles only. Paid Geoapify styles are available through the Maps API for private consuming apps. See the <a href="/maps" className="font-medium underline underline-offset-4">Maps API guide</a> for provider setup and cURL examples.</p>
+    <p className="mb-4 rounded-xl border bg-card p-4 text-sm leading-6 text-muted-foreground">This interactive demo loads open-source map styles only. Paid Geoapify styles are available through the Maps API for private consuming apps. See the <a href="/maps" className="font-medium underline underline-offset-4">Maps API guide</a> for provider setup and cURL examples. Create a Geoapify BYOK key at <a href="https://myprojects.geoapify.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">Geoapify MyProjects</a>.</p>
     <div className="min-w-0 rounded-2xl border bg-card p-3 shadow-sm sm:p-5">
       <MapViewerDemo />
     </div>
@@ -29,7 +29,7 @@ export default function MapViewerPage() {
     <div className="mt-5 grid min-w-0 gap-4 xl:grid-cols-2">
       <section className="min-w-0 rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Install and configure</h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">Copy the map-viewer folder and the shadcn Button, Input, and Label primitives. Import MapLibre CSS in your global stylesheet, keep the source attribution visible, and configure the host app’s <code>@/*</code> alias and Tailwind theme.</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Copy the <a href="https://github.com/jayemscript/nestjs-geo-engine-service/tree/main/web-app/src/components/customs/map-viewer" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">map-viewer folder from GitHub</a> and the shadcn Button, Input, and Label primitives. Customize it for your project. Import MapLibre CSS in your global stylesheet, keep the source attribution visible, and configure the host app’s <code>@/*</code> alias and Tailwind theme. This component is an example only; the headless APIs can be used from other clients even if this viewer needs project-specific fixes.</p>
         <pre className="mt-4 overflow-auto rounded-xl bg-zinc-950 p-4 text-xs text-zinc-100"><code>{installCommand}</code></pre>
         <p className="mt-3 text-sm leading-6 text-muted-foreground"><code>mapStyles</code> accepts custom style entries. Set <code>defaultMapStyleId</code> and <code>showMapStyleSelector</code> to control selection. Built-in OpenFreeMap styles need no provider key. Self-hosted tiles are planned.</p>
       </section>

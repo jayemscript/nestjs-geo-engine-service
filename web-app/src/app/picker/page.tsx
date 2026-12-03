@@ -28,6 +28,7 @@ export function ShippingAddressFields() {
 export default function PickerPage() {
   return <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
     <PageHeading eyebrow="Copy into your app" title="Reusable address picker" description="This is an optional copyable React component example, not a requirement for using Geo Engine. It loads a country’s root areas, then the selected area’s direct children. Use Geocoding separately for street, building, and coordinate completion." />
+    <p className="mb-5 rounded-xl border bg-card p-4 text-sm leading-6 text-muted-foreground">Copy the <a href="https://github.com/jayemscript/nestjs-geo-engine-service/tree/main/web-app/src/components/customs/address-picker" target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-4">address-picker folder from GitHub</a> into your React app and customize it for your own form and design system. This component is one client-side example; if it needs adaptation, the headless Address API still works with any frontend or server client.</p>
     <div className="min-w-0 rounded-2xl border bg-card p-3 shadow-sm sm:p-5 lg:p-6"><AddressPickerDemo /></div>
 
     <div className="mt-6 grid gap-4 xl:grid-cols-2">
