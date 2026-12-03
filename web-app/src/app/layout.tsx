@@ -29,9 +29,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteNavbar />
         <main className="min-w-0 flex-1">{children}</main>
         <footer className="border-t bg-card/50">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <span>Geo Engine API reference</span>
-            <span className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4"><span>Address API · Geocoding API · Reusable React examples</span><a href="https://github.com/jayemscript/nestjs-geo-engine-service" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-medium text-foreground underline-offset-4 hover:underline"><FaGithub className="size-4" aria-hidden="true" />View source on GitHub</a></span>
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:px-6">
+            <span>Geo Engine · Location tools for developers</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <nav aria-label="Project documents" className="flex flex-wrap gap-x-4 gap-y-2">
+                <a href="https://github.com/jayemscript/nestjs-geo-engine-service/blob/main/README.md" target="_blank" rel="noreferrer" className="font-medium text-foreground underline-offset-4 hover:underline">README.md</a>
+                <a href="https://github.com/jayemscript/nestjs-geo-engine-service/blob/main/LICENSE" target="_blank" rel="noreferrer" className="font-medium text-foreground underline-offset-4 hover:underline">LICENSE</a>
+                <a href="https://github.com/jayemscript/nestjs-geo-engine-service/blob/main/SECURITY.md" target="_blank" rel="noreferrer" className="font-medium text-foreground underline-offset-4 hover:underline">SECURITY.md</a>
+                <a href="https://github.com/jayemscript/nestjs-geo-engine-service/blob/main/CONTRIBUTION.md" target="_blank" rel="noreferrer" className="font-medium text-foreground underline-offset-4 hover:underline">CONTRIBUTION.md</a>
+                <a href="https://github.com/jayemscript/nestjs-geo-engine-service/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer" className="font-medium text-foreground underline-offset-4 hover:underline">CHANGELOG.md</a>
+              </nav>
+              <a href="https://github.com/jayemscript/nestjs-geo-engine-service" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-medium text-foreground underline-offset-4 hover:underline"><FaGithub className="size-4" aria-hidden="true" />View source on GitHub</a>
+            </div>
           </div>
         </footer>
       </body>

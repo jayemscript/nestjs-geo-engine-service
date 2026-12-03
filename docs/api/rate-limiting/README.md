@@ -4,12 +4,13 @@ Every API request is rate limited. Quotas are stored in process memory and use a
 
 ## Default quotas
 
-Protected routes scope limits to the authenticated consuming application and API group. Public routes, including the Distance API, scope limits to the client IP and API group. Forward geocoding, reverse geocoding, and full-address autocomplete share one quota.
+Protected routes scope limits to the authenticated consuming application and API group. Public routes scope limits to the client IP and API group. Forward geocoding, reverse geocoding, and full-address autocomplete share one quota.
 
 | API group | Default | Maximum override |
 | --- | ---: | ---: |
 | Address API | 200 requests per 60 seconds | 500 per 60 seconds |
 | [Distance API](/distance) | 1,000 combined per 60 seconds per application | 1,000 combined per 60 seconds per application |
+| [Geofencing API](/geofencing) | 1,000 combined per 60 seconds per application | 1,200 combined per 60 seconds per application |
 | Forward, reverse, and address autocomplete | 60 combined per 60 seconds | 120 combined per 60 seconds |
 | IP geocoding | 30 per 60 seconds | 60 per 60 seconds |
 | Timezone geocoding | 30 per 60 seconds | 60 per 60 seconds |

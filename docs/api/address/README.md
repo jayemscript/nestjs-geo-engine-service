@@ -1,6 +1,32 @@
 # Address API
 
-The address API provides read-only access to the seeded country and administrative-area catalog. The examples use `http://localhost:8000` and the Philippines country code `PH`.
+The address API provides read-only access to the seeded country and administrative-area catalog. The Philippines source JSON is included in this repository under `src/seed/address/json` and is prepared from [isaacdarcilla/philippine-addresses](https://github.com/isaacdarcilla/philippine-addresses). You do not need to separately download or locate a dataset. The examples use `http://localhost:8000` and the Philippines country code `PH`.
+
+## Start with the Philippines catalog
+
+The API and picker need the country and administrative-area rows in PostgreSQL. Configure the repository's existing database settings, start the Geo Engine, then seed the Philippines address catalog. The seed target runs the migration before inserting the address data.
+
+From the repository root:
+
+```bash
+make seed_address
+```
+
+Or from the `web-app` directory:
+
+```bash
+make seed-address
+```
+
+The picker uses the Philippines (`PH`) and its top-level region as the initial area. To try the authenticated API examples and live picker, set `NODE_ENV=development` and create local Postman app credentials from the repository root with `make app_seed_dev`, or from `web-app` with `make seed-dev-apps`. Copy the printed app ID and API key into `web-app/.env.local`:
+
+```dotenv
+GEO_ENGINE_BASE_URL=http://localhost:8000
+GEO_ENGINE_APP_ID=postman
+GEO_ENGINE_API_KEY=<credential-id>.<secret>
+```
+
+Restart the web app after updating the environment file. The browser calls the same-origin proxy, which sends these credentials to Geo Engine from the server.
 
 ## Postman setup
 
