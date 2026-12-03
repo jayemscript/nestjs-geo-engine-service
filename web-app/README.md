@@ -32,7 +32,7 @@ The command runs the address migration and seeds the supported country/area cata
 
 ## Configure the local picker demo
 
-The picker and API examples call a same-origin Next.js proxy. It forwards allowlisted Address API and open-provider Geocoding requests and the Distance calculation demo, attaching consuming-app credentials on the server. Set these values in `web-app/.env.local` for local use:
+The picker and API examples call a same-origin Next.js proxy. It forwards allowlisted Address API and open-provider Geocoding requests, the Distance calculation demo, and the Geofencing point-in-zone demo, attaching consuming-app credentials on the server. Set these values in `web-app/.env.local` for local use:
 
 ```dotenv
 GEO_ENGINE_BASE_URL=http://localhost:8000

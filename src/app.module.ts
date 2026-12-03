@@ -11,6 +11,7 @@ import { HealthModule } from './modules/health';
 import { GeocodingModule } from './modules/geocoding';
 import { MapsModule } from './modules/maps';
 import { DistanceModule } from './modules/distance';
+import { GeofencingModule } from './modules/geofencing';
 
 const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential];
 
@@ -46,6 +47,7 @@ const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExter
     GeocodingModule,
     MapsModule,
     DistanceModule,
+    GeofencingModule,
   ],
   controllers: [],
   providers: [],
