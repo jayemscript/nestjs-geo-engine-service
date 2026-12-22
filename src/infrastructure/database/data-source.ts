@@ -2,10 +2,11 @@ import { DataSource } from 'typeorm';
 import { config } from 'dotenv';
 import { AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode } from '../../modules/address/entities';
 import { Application, ApplicationCredential } from '../../modules/applications/entities';
+import { ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity } from '../../modules/routing/entities';
 
 config();
 
-const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential, ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity];
 
 export const AppDataSource = new DataSource({
   type: 'postgres',

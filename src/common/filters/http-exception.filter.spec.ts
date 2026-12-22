@@ -1,4 +1,4 @@
-import { ConflictException, Logger } from '@nestjs/common';
+import { ConflictException, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { HttpExceptionFilter } from './http-exception.filter';
 
 const logError = jest
@@ -7,7 +7,11 @@ const logError = jest
 
 describe('HttpExceptionFilter', () => {
   const filter = new HttpExceptionFilter();
-  const response = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+  const response = {
+    status: jest.fn().mockReturnThis(),
+    json: jest.fn(),
+    setHeader: jest.fn(),
+  };
   const request = { method: 'POST', url: '/v1/auth/login' };
   const host = {
     switchToHttp: () => ({
@@ -57,5 +61,18 @@ describe('HttpExceptionFilter', () => {
     expect(JSON.stringify(response.json.mock.calls)).not.toContain(
       'database password leaked',
     );
+  });
+
+  it('returns a retry header for a temporarily open provider circuit', () => {
+    filter.catch(
+      new ServiceUnavailableException({
+        code: 'PROVIDER_CIRCUIT_OPEN',
+        message: 'Routing is temporarily paused after repeated provider failures.',
+        retryAfterSeconds: 4,
+      }),
+      host as never,
+    );
+
+    expect(response.setHeader).toHaveBeenCalledWith('Retry-After', '4');
   });
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Added the authenticated Routing API for ordered routes and optional turn-by-turn steps.
+- Added routing documentation and site navigation.
+
 ## 0.1.6
 
 - Added the Geofencing API.

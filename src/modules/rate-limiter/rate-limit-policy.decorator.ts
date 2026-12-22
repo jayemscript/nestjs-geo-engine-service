@@ -26,6 +26,13 @@ export const DISTANCE_RATE_LIMIT: RateLimitPolicy = {
   windowSeconds: 60,
 };
 
+export const ROUTING_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'routing',
+  limit: 30,
+  ceilingPerMinute: 60,
+  windowSeconds: 60,
+};
+
 export const GEOFENCING_RATE_LIMIT: RateLimitPolicy = {
   scope: 'geofencing',
   limit: 1_000,

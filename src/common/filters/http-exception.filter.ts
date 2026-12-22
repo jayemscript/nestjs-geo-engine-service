@@ -32,6 +32,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
+    const path = request.path ?? request.url;
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Something went wrong. Please try again later.';
@@ -48,7 +49,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
           message?: string | string[];
           error?: string;
           code?: string;
+          retryAfterSeconds?: number;
         };
+        if (
+          (status === HttpStatus.TOO_MANY_REQUESTS ||
+            status === HttpStatus.SERVICE_UNAVAILABLE) &&
+          typeof details.retryAfterSeconds === 'number' &&
+          Number.isInteger(details.retryAfterSeconds) &&
+          details.retryAfterSeconds > 0
+        ) {
+          response.setHeader('Retry-After', String(details.retryAfterSeconds));
+        }
         if (Array.isArray(details.message)) message = details.message.join(' ');
         else if (details.message) message = details.message;
         else
@@ -73,11 +84,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       error,
       ...(code ? { code } : {}),
       timestamp: new Date().toISOString(),
-      path: request.path,
+      path,
     };
 
     this.logger.error(
-      `[${request.method}] ${request.path} - ${status} - ${message}`,
+      `[${request.method}] ${path} - ${status} - ${message}`,
       exception instanceof Error ? exception.stack : '',
     );
 

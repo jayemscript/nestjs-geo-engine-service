@@ -10,6 +10,7 @@ Protected routes scope limits to the authenticated consuming application and API
 | --- | ---: | ---: |
 | Address API | 200 requests per 60 seconds | 500 per 60 seconds |
 | [Distance API](/distance) | 1,000 combined per 60 seconds per application | 1,000 combined per 60 seconds per application |
+| [Routing API](/routing) | 30 requests per 60 seconds per application | 60 per minute |
 | [Geofencing API](/geofencing) | 1,000 combined per 60 seconds per application | 1,200 combined per 60 seconds per application |
 | Forward, reverse, and address autocomplete | 60 combined per 60 seconds | 120 combined per 60 seconds |
 | IP geocoding | 30 per 60 seconds | 60 per 60 seconds |
@@ -29,6 +30,8 @@ When enabled, send either or both headers:
 | `rate-time` | Window duration in seconds | Whole number from 1 to 300 |
 
 If a header is omitted, its endpoint default is used. The configured override is still subject to the API group's maximum per-minute ceiling.
+
+The Routing API also checks shared provider request and credit budgets for each cache miss. The client-facing override headers cannot raise provider budgets. A known provider quota denial returns `429` with `Retry-After` when the provider supplies a reliable reset time.
 
 ```bash
 curl --get 'http://localhost:8000/geocoding/forward' \

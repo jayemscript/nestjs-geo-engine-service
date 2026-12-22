@@ -1,6 +1,6 @@
 # NestJS Geo Engine Service
 
-**Current version: 0.1.6**
+**Current version: 0.1.7**
 
 A stateless geospatial API for consuming applications. The service currently provides application credential management, a read-only administrative address catalog, and provider-backed geocoding. Consumer apps can call the Geo Engine through their backend-for-frontend (BFF), keeping service and provider credentials on the server.
 
@@ -27,6 +27,10 @@ Google Maps and Mapbox are listed as deferred providers. There is no persistence
 ### Maps
 
 The Maps API lists provider styles and proxies authenticated Geoapify raster tiles using the existing server-side `GEOAPIFY_API_KEY`. The keyless OpenFreeMap styles remain the web viewer defaults. The web app's interactive map does not request paid tiles. Private consuming apps can load the catalog and proxy paid tiles through their own BFF. Self-hosted map tiles are deferred.
+
+### Routing
+
+The Routing API calculates ordered road routes with distance, estimated travel time, GeoJSON route geometry, and optional navigation steps. Routing requests are authenticated with consuming-app credentials, and the server manages provider credentials and budget admission. The public web documentation provides request examples and does not proxy paid provider requests.
 
 ## Public documentation app
 
@@ -105,6 +109,7 @@ pnpm app -- expire <credential-id>
 - [Address API](docs/api/address/README.md) includes administrative catalog endpoints and Postman/cURL examples.
 - [Geocoding API](docs/api/geocoding/README.md) includes provider selection, normalized and raw provider response examples, errors, and Postman/cURL requests.
 - [Maps API](docs/api/maps/README.md) covers style catalog and tile endpoints, keyless styles, Geoapify setup, and Postman/cURL requests.
+- [Routing API](docs/api/routing/README.md) covers ordered stopovers, normalized route results, request limits, and Geoapify attribution.
 - [Web app guide](web-app/README.md) explains local setup, the public examples, and copying the address picker and map viewer into consuming applications.
 - [Self-hosted Geocoding guide](web-app/docs/self-hosting.md) explains the PostGIS dataset and PBF import workflow.
 
