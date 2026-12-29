@@ -5,7 +5,7 @@ import { RoutingCacheService } from '../../../infrastructure/cache';
 export interface RoutingCircuitIdentity {
   billingScopeId: string;
   connectionId: string;
-  operation: 'routing';
+  operation: 'routing' | 'route-matrix';
 }
 
 @Injectable()
@@ -32,7 +32,7 @@ export class RoutingCircuitBreaker {
     if (!result.allowed) {
       throw new ServiceUnavailableException({
         code: 'PROVIDER_CIRCUIT_OPEN',
-        message: 'Routing is temporarily paused after repeated provider failures.',
+        message: 'This operation is temporarily paused after repeated provider failures.',
         retryAfterSeconds: result.retryAfterSeconds,
       });
     }

@@ -200,15 +200,15 @@ export class RoutingCacheService implements OnApplicationShutdown {
   async acquireAdmission(
     billingScopeId: string,
     applicationId: string,
-    operation: string,
+    _operation: string,
     attemptId: string,
     requestsPerSecond: number,
     maxInFlight: number,
     leaseMilliseconds: number,
     appRequestsPerSecond: number,
   ): Promise<boolean> {
-    const digest = Buffer.from(`${billingScopeId}:${operation}`).toString('hex');
-    const appDigest = Buffer.from(`${billingScopeId}:${operation}:${applicationId}`).toString('hex');
+    const digest = Buffer.from(billingScopeId).toString('hex');
+    const appDigest = Buffer.from(`${billingScopeId}:${applicationId}`).toString('hex');
     const result = await this.run(
       (client) =>
         client.eval(ROUTING_ADMISSION_SCRIPT, {
@@ -266,10 +266,10 @@ export class RoutingCacheService implements OnApplicationShutdown {
 
   async releaseAdmission(
     billingScopeId: string,
-    operation: string,
+    _operation: string,
     attemptId: string,
   ): Promise<void> {
-    const digest = Buffer.from(`${billingScopeId}:${operation}`).toString('hex');
+    const digest = Buffer.from(billingScopeId).toString('hex');
     await this.run(
       (client) => client.zRem(`geo:budget:inflight:${digest}`, attemptId),
       'admission',
@@ -381,6 +381,92 @@ export class RoutingCacheService implements OnApplicationShutdown {
     return result === 'OK';
   }
 
+  async acquireDistributedResultLease(
+    key: string,
+    token: string,
+    ttlSeconds: number,
+  ): Promise<boolean> {
+    const result = await this.run(
+      (client) => client.set(`${key}:lease`, token, { EX: ttlSeconds, NX: true }),
+      'results',
+      () => null,
+      false,
+    );
+    return result === 'OK';
+  }
+
+  async publishDistributedResult(
+    key: string,
+    value: string,
+    sequence: string,
+    ttlSeconds: number,
+    leaseToken?: string,
+  ): Promise<boolean> {
+    const result = await this.run(
+      (client) => client.eval(ROUTING_RESULT_PUBLICATION_SCRIPT, {
+        keys: [`${key}:result`, `${key}:lease`],
+        arguments: [value, sequence, leaseToken ?? '', String(ttlSeconds)],
+      }),
+      'results',
+      () => 0,
+      false,
+    );
+    return result === 1;
+  }
+
+  async acquireDistributedAdmission(
+    billingScopeId: string,
+    applicationId: string,
+    _operation: string,
+    attemptId: string,
+    requestsPerSecond: number,
+    maxInFlight: number,
+    leaseMilliseconds: number,
+    appRequestsPerSecond: number,
+  ): Promise<boolean> {
+    const digest = Buffer.from(billingScopeId).toString('hex');
+    const appDigest = Buffer.from(`${billingScopeId}:${applicationId}`).toString('hex');
+    const result = await this.run(
+      (client) => client.eval(ROUTING_ADMISSION_SCRIPT, {
+        keys: [
+          `geo:budget:rps:${digest}`,
+          `geo:budget:inflight:${digest}`,
+          `geo:budget:rps:app:${appDigest}`,
+        ],
+        arguments: [
+          attemptId,
+          String(requestsPerSecond),
+          String(maxInFlight),
+          String(leaseMilliseconds),
+          String(appRequestsPerSecond),
+        ],
+      }),
+      'admission',
+      () => [0, 0] as [number, number],
+      false,
+    );
+    const values = result as [number, number];
+    if (values[0] === 1) return true;
+    if (values[1] === 1) {
+      throw new HttpException({
+        code: 'PROVIDER_RATE_LIMITED',
+        message: 'The shared provider request limit has been reached.',
+        retryAfterSeconds: 1,
+      }, HttpStatus.TOO_MANY_REQUESTS);
+    }
+    if (values[1] === 3) {
+      throw new HttpException({
+        code: 'PROVIDER_APP_RATE_LIMITED',
+        message: 'This application has reached its provider request limit.',
+        retryAfterSeconds: 1,
+      }, HttpStatus.TOO_MANY_REQUESTS);
+    }
+    throw new ServiceUnavailableException({
+      code: 'PROVIDER_BUSY',
+      message: 'The provider is handling its maximum number of requests.',
+    });
+  }
+
   async releaseResultLease(key: string, token: string): Promise<void> {
     await this.run(
       (client) =>
@@ -396,9 +482,10 @@ export class RoutingCacheService implements OnApplicationShutdown {
   async purgeApplicationResults(
     namespace: string,
     applicationId: string,
+    operation = 'routing',
   ): Promise<void> {
     let cursor = '0';
-    const prefix = `geo:route:${namespace}:1:${applicationId}:`;
+    const prefix = `geo:route:${namespace}:1:${applicationId}:${operation}:`;
     const pattern = `${prefix}*`;
     do {
       const result = await this.run(
@@ -699,8 +786,15 @@ export class RoutingCacheService implements OnApplicationShutdown {
     operation: (client: RoutingRedisClient) => Promise<T>,
     storage: RoutingStorage,
     memoryFallback: () => T | Promise<T>,
+    allowMemoryFallback = true,
   ): Promise<T> {
     if ((this.redisRetryAt[storage] ?? 0) > Date.now()) {
+      if (!allowMemoryFallback) {
+        throw new ServiceUnavailableException({
+          code: 'PROVIDER_ADMISSION_UNAVAILABLE',
+          message: 'Shared provider admission or result storage is unavailable.',
+        });
+      }
       this.warnMemoryFallback(storage);
       return memoryFallback();
     }
@@ -734,6 +828,12 @@ export class RoutingCacheService implements OnApplicationShutdown {
         (Number.isSafeInteger(retryMilliseconds) && retryMilliseconds >= 500
           ? retryMilliseconds
           : 5_000);
+      if (!allowMemoryFallback) {
+        throw new ServiceUnavailableException({
+          code: 'PROVIDER_ADMISSION_UNAVAILABLE',
+          message: 'Shared provider admission or result storage is unavailable.',
+        });
+      }
       this.warnMemoryFallback(storage);
       return memoryFallback();
     }

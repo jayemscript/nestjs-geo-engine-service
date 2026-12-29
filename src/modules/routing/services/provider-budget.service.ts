@@ -57,6 +57,8 @@ function rowsFromUpdate<T>(result: unknown): T[] {
 
 const DEFAULT_ROUTING_BILLING_SCOPE = 'geoapify-default';
 
+export type ProviderOperation = 'routing' | 'route-matrix';
+
 @Injectable()
 export class ProviderBudgetService {
   constructor(
@@ -168,6 +170,7 @@ export class ProviderBudgetService {
     applicationId: string,
     credits: number,
     configuration: ProviderBudgetConfiguration,
+    operation: ProviderOperation = 'routing',
   ): Promise<ProviderAttemptReservation> {
     if (credits > configuration.maximumCreditsPerRoute) {
       throw new ServiceUnavailableException({
@@ -190,7 +193,7 @@ export class ProviderBudgetService {
       await manager.query(
         `INSERT INTO routing.provider_budget_windows
           (id, billing_scope_id, application_id, operation, window_start, window_end)
-         VALUES ($1, $2, NULL, 'routing', $3, $4)
+         VALUES ($1, $2, NULL, 'provider-shared', $3, $4)
          ON CONFLICT (billing_scope_id, operation, window_start)
            WHERE application_id IS NULL DO NOTHING`,
         [reservationId, configuration.billingScopeId, windowStart, windowEnd],
@@ -199,13 +202,14 @@ export class ProviderBudgetService {
       await manager.query(
         `INSERT INTO routing.provider_budget_windows
           (id, billing_scope_id, application_id, operation, window_start, window_end)
-         VALUES ($1, $2, $3, 'routing', $4, $5)
+         VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT (billing_scope_id, application_id, operation, window_start)
            WHERE application_id IS NOT NULL DO NOTHING`,
         [
           appWindowReservationId,
           configuration.billingScopeId,
           applicationId,
+          operation,
           windowStart,
           windowEnd,
         ],
@@ -217,7 +221,7 @@ export class ProviderBudgetService {
            WHERE billing_scope_id = $1
              AND window_start = $2
              AND application_id IS NULL
-             AND operation = 'routing'
+             AND operation = 'provider-shared'
              AND reserved_credits + accounted_credits + $3 <= $4
            RETURNING id`,
           [
@@ -237,7 +241,7 @@ export class ProviderBudgetService {
              SET reserved_credits = reserved_credits + $4
            WHERE billing_scope_id = $1
              AND application_id = $2
-             AND operation = 'routing'
+             AND operation = $5
              AND window_start = $3
            RETURNING id`,
           [
@@ -245,6 +249,7 @@ export class ProviderBudgetService {
             applicationId,
             windowStart,
             credits,
+            operation,
           ],
         ),
       );
@@ -257,9 +262,9 @@ export class ProviderBudgetService {
       const attempts = (await manager.query(
         `INSERT INTO routing.provider_attempts
           (id, budget_window_id, application_budget_window_id, application_id, operation, admitted_credits)
-         VALUES ($1, $2, $3, $4, 'routing', $5)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING sequence`,
-        [attemptId, windows[0].id, appWindows[0].id, applicationId, credits],
+        [attemptId, windows[0].id, appWindows[0].id, applicationId, operation, credits],
       )) as Array<{ sequence: string }>;
       if (!attempts.length) {
         throw new ServiceUnavailableException({

@@ -33,6 +33,7 @@ const groups = [
       { href: '/geocoding', label: 'Geocoding API', description: 'Search addresses, places, and coordinates.' },
       { href: '/distance', label: 'Distance API', description: 'Calculate distances and find nearby coordinates.' },
       { href: '/routing', label: 'Routing API', description: 'Calculate ordered road routes and travel time.' },
+      { href: '/route-matrix', label: 'Route Matrix API', description: 'Compare road distance and travel time across coordinate sets.' },
       { href: '/geofencing', label: 'Geofencing API', description: 'Check points against bounding boxes and polygon zones.' },
       { href: '/maps', label: 'Maps API', description: 'Review map style providers and tile endpoints.' },
     ],

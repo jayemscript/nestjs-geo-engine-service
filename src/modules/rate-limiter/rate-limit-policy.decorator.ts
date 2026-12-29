@@ -33,6 +33,13 @@ export const ROUTING_RATE_LIMIT: RateLimitPolicy = {
   windowSeconds: 60,
 };
 
+export const ROUTE_MATRIX_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'route-matrix',
+  limit: 15,
+  ceilingPerMinute: 30,
+  windowSeconds: 60,
+};
+
 export const GEOFENCING_RATE_LIMIT: RateLimitPolicy = {
   scope: 'geofencing',
   limit: 1_000,

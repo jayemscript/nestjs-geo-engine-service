@@ -9,6 +9,7 @@ const sections = [
   { href: '/geocoding', title: 'Geocoding API', text: 'Find places, complete full addresses, resolve coordinates, IP locations, and timezones.', icon: MapPinned },
   { href: '/distance', title: 'Distance API', text: 'Measure straight-line distances, shortlist nearby locations, and calculate bearings and midpoints.', icon: Ruler },
   { href: '/routing', title: 'Routing API', text: 'Calculate road distance, estimated travel time, and ordered stopover directions.', icon: Route },
+  { href: '/route-matrix', title: 'Route Matrix API', text: 'Calculate road distance and estimated travel time for each source and target pair.', icon: Route },
   { href: '/geofencing', title: 'Geofencing API', text: 'Check whether coordinates fall inside boxes and polygon service zones.', icon: Fence },
   { href: '/self-hosting', title: 'Self-host OSM geocoding', text: 'Import country, continent, or planet extracts into your own PostGIS dataset.', icon: MapPinned },
   { href: '/rate-limiting', title: 'Rate limiting', text: 'See request quotas, override headers, 429 responses, and hosting limitations.', icon: Gauge },

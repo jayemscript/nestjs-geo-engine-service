@@ -14,9 +14,11 @@ import { MapsModule } from './modules/maps';
 import { DistanceModule } from './modules/distance';
 import { GeofencingModule } from './modules/geofencing';
 import { RoutingModule } from './modules/routing';
+import { RouteMatrixModule } from './modules/route-matrix';
 import { ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity } from './modules/routing/entities';
+import { RouteMatrixCachePolicyEntity, RouteMatrixResultEntity } from './modules/route-matrix/entities';
 
-const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential, ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential, ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity, RouteMatrixCachePolicyEntity, RouteMatrixResultEntity];
 
 @Module({
   imports: [
@@ -53,6 +55,7 @@ const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExter
     DistanceModule,
     GeofencingModule,
     RoutingModule,
+    RouteMatrixModule,
   ],
   controllers: [],
   providers: [],

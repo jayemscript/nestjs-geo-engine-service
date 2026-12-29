@@ -51,6 +51,11 @@ import { RouteLanguageRequiresStepsConstraint } from './dto/calculate-route.dto'
     RoutingExecutionService,
     RouteLanguageRequiresStepsConstraint,
   ],
-  exports: [RoutingExecutionService],
+  exports: [
+    RoutingExecutionService,
+    RoutingCacheService,
+    ProviderBudgetService,
+    RoutingCircuitBreaker,
+  ],
 })
 export class RoutingModule {}

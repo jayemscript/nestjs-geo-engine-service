@@ -15,6 +15,10 @@ async function bootstrap() {
     response.setHeader('Cache-Control', 'no-store');
     next();
   });
+  app.use('/route-matrix/calculate', (_request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({

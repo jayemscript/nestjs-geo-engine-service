@@ -20,6 +20,36 @@ describe('ProviderBudgetService', () => {
     ).toBe(8);
   });
 
+  it('uses one provider daily window while labeling matrix attempts separately', async () => {
+    const manager = {
+      query: jest.fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([[{ id: 'shared-window' }], 1])
+        .mockResolvedValueOnce([[{ id: 'matrix-app-window' }], 1])
+        .mockResolvedValueOnce([{ sequence: '42' }]),
+    };
+    transaction.mockImplementation(async (run: (value: typeof manager) => unknown) => run(manager));
+
+    const reservation = await service.reserve(
+      'application-id',
+      4,
+      { ...({} as never), billingScopeId: 'geoapify-default', maximumCreditsPerRoute: 8 },
+      'route-matrix',
+    );
+
+    expect(reservation.budgetWindowId).toBe('shared-window');
+    expect(reservation.applicationBudgetWindowId).toBe('matrix-app-window');
+    expect(manager.query.mock.calls[0][0]).toContain("NULL, 'provider-shared'");
+    expect(manager.query.mock.calls[2][0]).toContain("operation = 'provider-shared'");
+    expect(manager.query.mock.calls[3][1]).toEqual([
+      'geoapify-default', 'application-id', expect.any(Date), 4, 'route-matrix',
+    ]);
+    expect(manager.query.mock.calls[4][1]).toEqual([
+      expect.any(String), 'shared-window', 'matrix-app-window', 'application-id', 'route-matrix', 4,
+    ]);
+  });
+
   it('fails closed until an operator verifies the per-request credit bound', () => {
     const values = new Map([
       ['GEOAPIFY_ROUTING_DAILY_CREDIT_LIMIT', '100'],
