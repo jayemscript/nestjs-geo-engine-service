@@ -12,6 +12,7 @@ Protected routes scope limits to the authenticated consuming application and API
 | [Distance API](/distance) | 1,000 combined per 60 seconds per application | 1,000 combined per 60 seconds per application |
 | [Routing API](/routing) | 30 requests per 60 seconds per application | 60 per minute |
 | [Route Matrix API](/route-matrix) | 15 requests per 60 seconds per application | 30 per minute |
+| [Route Planner API](/route-planner) | 5 requests per 60 seconds per application | 10 per minute |
 | [Geofencing API](/geofencing) | 1,000 combined per 60 seconds per application | 1,200 combined per 60 seconds per application |
 | Forward, reverse, and address autocomplete | 60 combined per 60 seconds | 120 combined per 60 seconds |
 | IP geocoding | 30 per 60 seconds | 60 per 60 seconds |
@@ -32,7 +33,7 @@ When enabled, send either or both headers:
 
 If a header is omitted, its endpoint default is used. The configured override is still subject to the API group's maximum per-minute ceiling.
 
-Routing and Route Matrix also check shared Geoapify request and credit budgets for each provider call. Route Matrix cache hits do not use provider credits, but they count toward the application request limit. The client-facing override headers cannot raise provider budgets. A known provider quota denial returns `429` with `Retry-After` when the provider supplies a reliable reset time.
+Routing, Route Matrix, and Route Planner also check shared Geoapify request and credit budgets for each provider call. Cache hits do not use provider credits, but they count toward the application request limit. The client-facing override headers cannot raise provider budgets. A known provider quota denial returns 429 with Retry-After when the provider supplies a reliable reset time.
 
 ```bash
 curl --get 'http://localhost:8000/geocoding/forward' \

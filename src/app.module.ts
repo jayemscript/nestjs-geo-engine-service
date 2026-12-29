@@ -15,10 +15,12 @@ import { DistanceModule } from './modules/distance';
 import { GeofencingModule } from './modules/geofencing';
 import { RoutingModule } from './modules/routing';
 import { RouteMatrixModule } from './modules/route-matrix';
+import { RoutePlannerModule } from './modules/route-planner';
 import { ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity } from './modules/routing/entities';
 import { RouteMatrixCachePolicyEntity, RouteMatrixResultEntity } from './modules/route-matrix/entities';
+import { RoutePlannerCachePolicyEntity, RoutePlannerResultEntity } from './modules/route-planner/entities';
 
-const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential, ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity, RouteMatrixCachePolicyEntity, RouteMatrixResultEntity];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential, ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity, RouteMatrixCachePolicyEntity, RouteMatrixResultEntity, RoutePlannerCachePolicyEntity, RoutePlannerResultEntity];
 
 @Module({
   imports: [
@@ -56,6 +58,7 @@ const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExter
     GeofencingModule,
     RoutingModule,
     RouteMatrixModule,
+    RoutePlannerModule,
   ],
   controllers: [],
   providers: [],

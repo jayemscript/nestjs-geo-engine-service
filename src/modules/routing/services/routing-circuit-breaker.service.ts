@@ -5,7 +5,7 @@ import { RoutingCacheService } from '../../../infrastructure/cache';
 export interface RoutingCircuitIdentity {
   billingScopeId: string;
   connectionId: string;
-  operation: 'routing' | 'route-matrix';
+  operation: 'routing' | 'route-matrix' | 'route-planner';
 }
 
 @Injectable()

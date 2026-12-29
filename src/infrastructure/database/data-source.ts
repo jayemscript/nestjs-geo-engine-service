@@ -4,10 +4,11 @@ import { AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode }
 import { Application, ApplicationCredential } from '../../modules/applications/entities';
 import { ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity } from '../../modules/routing/entities';
 import { RouteMatrixCachePolicyEntity, RouteMatrixResultEntity } from '../../modules/route-matrix/entities';
+import { RoutePlannerCachePolicyEntity, RoutePlannerResultEntity } from '../../modules/route-planner/entities';
 
 config();
 
-const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential, ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity, RouteMatrixCachePolicyEntity, RouteMatrixResultEntity];
+const ENTITIES = [AddressCountry, AddressAreaType, AddressArea, AddressAreaExternalCode, Application, ApplicationCredential, ProviderAttempt, ProviderBudgetWindow, RoutingCachePolicyEntity, RoutingResultEntity, RouteMatrixCachePolicyEntity, RouteMatrixResultEntity, RoutePlannerCachePolicyEntity, RoutePlannerResultEntity];
 
 export const AppDataSource = new DataSource({
   type: 'postgres',

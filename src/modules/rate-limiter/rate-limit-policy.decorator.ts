@@ -40,6 +40,13 @@ export const ROUTE_MATRIX_RATE_LIMIT: RateLimitPolicy = {
   windowSeconds: 60,
 };
 
+export const ROUTE_PLANNER_RATE_LIMIT: RateLimitPolicy = {
+  scope: 'route-planner',
+  limit: 5,
+  ceilingPerMinute: 10,
+  windowSeconds: 60,
+};
+
 export const GEOFENCING_RATE_LIMIT: RateLimitPolicy = {
   scope: 'geofencing',
   limit: 1_000,

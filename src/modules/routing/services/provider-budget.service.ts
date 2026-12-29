@@ -57,7 +57,7 @@ function rowsFromUpdate<T>(result: unknown): T[] {
 
 const DEFAULT_ROUTING_BILLING_SCOPE = 'geoapify-default';
 
-export type ProviderOperation = 'routing' | 'route-matrix';
+export type ProviderOperation = 'routing' | 'route-matrix' | 'route-planner';
 
 @Injectable()
 export class ProviderBudgetService {
