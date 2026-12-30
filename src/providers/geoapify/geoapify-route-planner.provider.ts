@@ -18,7 +18,6 @@ import type {
 
 const GEOAPIFY_PLANNER_URL = 'https://api.geoapify.com/v1/routeplanner';
 const MAX_UPSTREAM_RESPONSE_BYTES = 1_500_000;
-const PLANNER_ATTRIBUTION = '© Geoapify · © OpenStreetMap contributors';
 
 interface UnknownRecord {
   [key: string]: unknown;
@@ -51,7 +50,7 @@ export class GeoapifyRoutePlannerProvider implements PlannerProvider {
       type: 'balanced',
       traffic: request.trafficModel === 'approximated' ? 'approximated' : 'free_flow',
       units: 'metric',
-      avoid: request.avoid.map((type) => ({ type })),
+      avoid: request.avoid.length ? request.avoid.map((type) => ({ type })) : undefined,
       agents: request.agents.map((agent) => ({
         id: agent.id,
         start_location: coordinate(agent.start),
@@ -59,17 +58,17 @@ export class GeoapifyRoutePlannerProvider implements PlannerProvider {
         time_windows: relativeWindows(agent.availabilityWindows),
         ...(agent.skills.length ? { capabilities: agent.skills } : {}),
       })),
-      jobs: request.jobs.map((job) => ({
+      jobs: request.jobs.length ? request.jobs.map((job) => ({
         id: job.id,
         location: coordinate(job.point.location),
         duration: job.point.serviceSeconds,
         priority: job.priority,
-        requirements: job.requirements,
+        requirements: job.requirements.length ? job.requirements : undefined,
         ...(job.point.timeWindows.length
           ? { time_windows: relativeWindows(job.point.timeWindows) }
           : {}),
-      })),
-      shipments: request.shipments.map((shipment) => ({
+      })) : undefined,
+      shipments: request.shipments.length ? request.shipments.map((shipment) => ({
         id: shipment.id,
         pickup: {
           location: coordinate(shipment.pickup.location),
@@ -86,8 +85,8 @@ export class GeoapifyRoutePlannerProvider implements PlannerProvider {
             : {}),
         },
         priority: shipment.priority,
-        requirements: shipment.requirements,
-      })),
+        requirements: shipment.requirements.length ? shipment.requirements : undefined,
+      })) : undefined,
     };
     const serializedBody = JSON.stringify(body);
     if (serializedBody.length > 60_000) {
@@ -190,7 +189,7 @@ export class GeoapifyRoutePlannerProvider implements PlannerProvider {
       if (!Array.isArray(waypoints) || !Array.isArray(rawActions)) {
         throw this.invalidResponse();
       }
-      const actions: PlannerProviderAction[] = rawActions.map((rawAction) => {
+      const actions: PlannerProviderAction[] = rawActions.map((rawAction, index): PlannerProviderAction => {
         const action = this.record(rawAction);
         const kind = action?.type;
         const actionKind = kind as PlannerProviderAction['kind'];
@@ -202,6 +201,15 @@ export class GeoapifyRoutePlannerProvider implements PlannerProvider {
           !['start', 'end', 'job', 'pickup', 'delivery'].includes(String(kind)) ||
           serviceStartSeconds === undefined ||
           serviceSeconds === undefined ||
+          typeof kind !== 'string'
+        ) throw this.invalidResponse();
+
+        // An open route can end with a time marker at the last stop.
+        if (actionKind === 'end' && waypointIndex === undefined &&
+            index === rawActions.length - 1 && !request.agents[agentIndex as number].end) {
+          return { kind: 'end', arrivalSeconds: serviceStartSeconds, serviceStartSeconds, serviceSeconds };
+        }
+        if (
           !Number.isInteger(waypointIndex) ||
           (waypointIndex as number) < 0 ||
           (waypointIndex as number) >= waypoints.length
@@ -282,21 +290,38 @@ export class GeoapifyRoutePlannerProvider implements PlannerProvider {
       });
 
       const distanceMeters = this.nonnegativeNumber(featureProperties.distance);
-      const travelSeconds = this.nonnegativeNumber(featureProperties.time);
-      if (distanceMeters === undefined || travelSeconds === undefined) {
-        throw this.invalidResponse();
+      if (distanceMeters === undefined) throw this.invalidResponse();
+
+      // Geoapify can include service and waiting in the route-level time.
+      const start = this.nonnegativeNumber(featureProperties.start_time)
+        ?? actions[0]?.arrivalSeconds ?? 0;
+      const lastDeparture = actions.reduce(
+        (latest, action) => Math.max(latest, action.serviceStartSeconds + action.serviceSeconds),
+        start,
+      );
+      const end = this.nonnegativeNumber(featureProperties.end_time);
+      const elapsedSeconds = end === undefined
+        ? this.nonnegativeNumber(featureProperties.total_time) ?? lastDeparture - start
+        : end - start;
+      const legs = featureProperties.legs;
+      let travelSeconds = 0;
+      if (legs !== undefined && !Array.isArray(legs)) throw this.invalidResponse();
+      if (legs?.length) {
+        for (const leg of legs) {
+          const seconds = this.nonnegativeNumber(this.record(leg)?.time);
+          if (seconds === undefined) throw this.invalidResponse();
+          travelSeconds += seconds;
+        }
+      } else {
+        // For plans without legs, count only gaps between departure and arrival.
+        let departure = start;
+        for (const action of actions) {
+          if (action.serviceStartSeconds < departure) throw this.invalidResponse();
+          travelSeconds += Math.max(0, action.arrivalSeconds - departure);
+          departure = action.serviceStartSeconds + action.serviceSeconds;
+        }
       }
-      const startTime = this.nonnegativeNumber(featureProperties.start_time);
-      const endTime = this.nonnegativeNumber(featureProperties.end_time);
-      const reportedTotal = this.nonnegativeNumber(featureProperties.total_time);
-      const inferredElapsed = startTime !== undefined && endTime !== undefined
-        ? endTime - startTime
-        : actions.reduce(
-          (latest, action) => Math.max(latest, action.serviceStartSeconds + action.serviceSeconds),
-          0,
-        );
-      const elapsedSeconds = reportedTotal ?? inferredElapsed;
-      if (elapsedSeconds < 0 || elapsedSeconds < travelSeconds) {
+      if (elapsedSeconds < travelSeconds || elapsedSeconds < lastDeparture - start) {
         throw this.invalidResponse();
       }
       return {
@@ -397,14 +422,20 @@ export class GeoapifyRoutePlannerProvider implements PlannerProvider {
       }, HttpStatus.TOO_MANY_REQUESTS);
     }
     if (status === 400 || status === 422) {
+      // Only expose recognized field names. Provider messages may echo request data.
+      const field = /^"(agents|jobs|shipments|avoid|mode|traffic|type|units)(?:\[\d+\]|\.[a-z_]+)*"/i.exec(message)?.[1];
+      const minimum = /must contain at least 1 items?/i.test(message);
       throw new UnprocessableEntityException({
         code: 'PLANNER_LIMIT_EXCEEDED',
-        message: 'Geoapify rejected the route plan limits or constraints.',
+        message: field
+          ? 'Geoapify rejected the planner field "' + field + '".' +
+            (minimum ? ' It requires at least one item.' : '')
+          : 'Geoapify rejected the route plan request (HTTP ' + status + ').',
       });
     }
     throw new ServiceUnavailableException({
       code: 'PROVIDER_UNAVAILABLE',
-      message: message || 'Geoapify is temporarily unavailable.',
+      message: 'Geoapify is temporarily unavailable.',
     });
   }
 

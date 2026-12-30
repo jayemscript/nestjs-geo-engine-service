@@ -6,6 +6,7 @@ export default function RoutePlannerApiPage() {
     title="Route Planner API"
     eyebrow="Agent assignment and scheduling"
     description="Optimize generic jobs and pickup-and-delivery shipments for one or more agents."
+    cacheKey="route-planner-provider-header-v1"
   />;
 }
 

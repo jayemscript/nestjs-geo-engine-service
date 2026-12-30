@@ -41,10 +41,6 @@ interface ExecutedPlan {
   sequence: string;
 }
 
-interface PlannerCachePolicy {
-  mode: 'redis' | 'redis-postgres';
-}
-
 interface TaskAssignment {
   agentIndex: number;
   actionIndex: number;
@@ -89,8 +85,7 @@ export class RoutePlannerExecutionService {
       });
     }
 
-    const cachePolicy = body.cacheMode === 'no-store' ? null : this.getCachePolicy();
-    if (!cachePolicy) {
+    if (body.cacheMode === 'no-store') {
       return (await this.executeProvider(applicationId, request, configuration, minimumCredits)).response;
     }
 
@@ -100,6 +95,7 @@ export class RoutePlannerExecutionService {
       configuration.billingScopeId,
       configuration.profileRevision,
       String(ROUTE_PLANNER_CONTRACT_VERSION),
+      'leg-times-v2',
     ].join(':');
     const fingerprint = createHmac('sha256', generation.fingerprintSecret)
       .update(JSON.stringify({
@@ -137,7 +133,6 @@ export class RoutePlannerExecutionService {
       providerPartitionId,
       fingerprint,
       cacheKey,
-      cachePolicy,
     );
     LOCAL_PLANNER_IN_FLIGHT.set(cacheKey, operation);
     try {
@@ -166,7 +161,6 @@ export class RoutePlannerExecutionService {
     providerPartitionId: string,
     fingerprint: string,
     cacheKey: string,
-    cachePolicy: PlannerCachePolicy,
   ): Promise<RoutePlannerResponse> {
     const leaseToken = randomUUID();
     let acquired: boolean;
@@ -212,7 +206,8 @@ export class RoutePlannerExecutionService {
         configuration,
         minimumCredits,
       );
-      const storedResponse = this.responseWithFreshness(executed.response, request, cachePolicy);
+      if (executed.response.data.status !== 'complete') return executed.response;
+      const storedResponse = this.responseWithFreshness(executed.response, request);
       if (!storedResponse.meta.freshUntil) return executed.response;
       try {
         const stored = await this.results.storeIfCurrent(
@@ -600,12 +595,9 @@ export class RoutePlannerExecutionService {
   private responseWithFreshness(
     response: RoutePlannerResponse,
     request: PlannerScenario,
-    policy: PlannerCachePolicy,
   ): RoutePlannerResponse {
     const computedAt = Date.parse(response.meta.computedAt);
-    const maximumLifetime = policy.mode === 'redis-postgres'
-      ? DATABASE_CACHE_SECONDS
-      : REDIS_CACHE_SECONDS;
+    const maximumLifetime = DATABASE_CACHE_SECONDS;
     const boundaries = [request.planStartAt, request.planEndAt];
     for (const agent of request.agents) {
       for (const window of agent.availabilityWindows) boundaries.push(window.startAt, window.endAt);
@@ -637,14 +629,12 @@ export class RoutePlannerExecutionService {
   }
 
   private remainingRedisLifetime(response: RoutePlannerResponse): number {
-    const freshUntil = response.meta.freshUntil
-      ? Date.parse(response.meta.freshUntil)
-      : Number.NaN;
-    if (!Number.isFinite(freshUntil)) return 0;
-    return Math.max(
-      0,
-      Math.min(REDIS_CACHE_SECONDS, Math.floor((freshUntil - Date.now()) / 1000)),
+    if (!response.meta.freshUntil) return 0;
+    const deadline = Math.min(
+      Date.parse(response.meta.computedAt) + REDIS_CACHE_SECONDS * 1000,
+      Date.parse(response.meta.freshUntil),
     );
+    return Math.max(0, Math.floor((deadline - Date.now()) / 1000));
   }
 
   private async findCached(
@@ -658,7 +648,10 @@ export class RoutePlannerExecutionService {
       const value = await this.cache.get(cacheKey + ':result');
       if (value) {
         const cached = JSON.parse(value) as StoredRedisPlan;
-        if (this.isFresh(cached.response) && cached.sequence) return cached;
+        if (this.isFresh(cached.response) && cached.sequence &&
+            Date.parse(cached.response.meta.computedAt) + REDIS_CACHE_SECONDS * 1000 > Date.now()) {
+          return cached;
+        }
       }
     } catch {
       // PostgreSQL is an independent exact-match cache.
@@ -701,27 +694,6 @@ export class RoutePlannerExecutionService {
       generation.applicationGeneration,
       fingerprint,
     ].join(':');
-  }
-
-  private getCachePolicy(): PlannerCachePolicy | null {
-    const mode = this.config.get<string>('ROUTING_CACHE_POLICY', 'no-store');
-    if (mode === 'no-store') return null;
-    if (mode !== 'redis' && mode !== 'redis-postgres') {
-      throw new ServiceUnavailableException({
-        code: 'ROUTING_CACHE_POLICY_INVALID',
-        message: 'The route planner result policy is not configured correctly.',
-      });
-    }
-    const generation = Number(
-      this.config.get<string>('ROUTING_CACHE_POLICY_GENERATION', '1'),
-    );
-    if (!Number.isSafeInteger(generation) || generation < 1) {
-      throw new ServiceUnavailableException({
-        code: 'ROUTING_CACHE_POLICY_INVALID',
-        message: 'The route planner result policy is not configured correctly.',
-      });
-    }
-    return { mode };
   }
 
   private normalizeScenario(body: OptimizeRoutePlanDto): PlannerScenario {
@@ -900,7 +872,7 @@ export class RoutePlannerExecutionService {
       response.meta.provider === 'geoapify' &&
       typeof response.meta.profileRevision === 'string' &&
       Number.isFinite(Date.parse(response.meta.computedAt)) &&
-      ['complete', 'partial', 'unassigned'].includes(response.data?.status) &&
+      response.data?.status === 'complete' &&
       Array.isArray(response.data?.agentPlans) &&
       response.data.agentPlans.every((plan) =>
         typeof plan.agentId === 'string' && Array.isArray(plan.actions),

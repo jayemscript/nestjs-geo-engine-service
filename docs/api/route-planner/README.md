@@ -18,6 +18,7 @@ Coordinates use WGS 84 latitude and longitude. serviceSeconds is time spent at a
       --header 'Content-Type: application/json' \
       --header 'x-app-id: my-project' \
       --header 'x-api-key: <credential-id>.<secret>' \
+      --header 'x-provider-key: geoapify' \
       --data '{
         "planStartAt": "2027-01-01T09:00:00Z",
         "planEndAt": "2027-01-01T17:00:00Z",
@@ -109,7 +110,7 @@ The response has data and meta. Each agentPlans entry contains the submitted age
 
 status is complete when every task is assigned, partial when some tasks are assigned and some are not, and unassigned when no task is assigned. unassignedTasks lists every unassigned job or whole shipment. A shipment's pickup and delivery are always assigned to the same agent and pickup comes first. unusedAgentIds lists agents without assigned work.
 
-travelSeconds is the provider's route travel time. elapsedSeconds includes travel and scheduled service or waiting time when Geoapify supplies it. These are estimates and do not guarantee live traffic, dispatch acceptance, or arrival.
+travelSeconds sums driving time across route legs. When legs are absent, it estimates travel from departure to the next arrival. elapsedSeconds includes travel, waiting, and service. These are estimates and do not guarantee live traffic, dispatch acceptance, or arrival.
 
 ## Limits, rate, and reuse
 
@@ -119,7 +120,7 @@ Provider calls share the existing Geoapify routing request and credit budgets. A
 
 The service accepts up to 300 unique coordinates upstream, while its own launch cap is 100 coordinate occurrences. It enforces the existing configured route-distance limit against the combined returned fleet distance. Provider credits are reserved through the shared budget before dispatch. A timeout after dispatch can leave billing uncertain, so the provider is not retried automatically.
 
-cacheMode: no-store opts out of reuse. Otherwise the existing ROUTING_CACHE_POLICY applies. With a no-store policy, no results are stored. Approved reuse is keyed to the full normalized scenario and application, with at most 30 seconds in Redis or 2 minutes under redis-postgres, shortened at the next scenario time boundary. Provider credentials and raw Geoapify responses are not returned or stored.
+Complete plans are cached by default for the same application and normalized scenario. Redis retains them for up to 30 seconds and PostgreSQL for up to 2 minutes from computation. The next planning or time window boundary can shorten both lifetimes. Send "cacheMode": "no-store" to skip cache reads and writes. Partial and unassigned plans are never stored. A null freshUntil means the result was not cached.
 
 ## Initial scope
 
